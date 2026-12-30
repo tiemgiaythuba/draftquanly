@@ -1300,7 +1300,14 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           </div>
         </div>
         
-        <!-- Cài đặt Kiểu 1: Ưu đãi đồng loạt toàn tiệm & Quy tắc chống xung đột -->
+        <div class="card">
+<div class="card-top"><strong style="font-size:14px; color:var(--primary);">Thông báo đơn mới</strong><span id="notifyBadge" class="badge badge-hidden">Đang tắt</span></div>
+<p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Báo cả khi bạn đang ở tab khác, miễn là trang quản trị còn mở. Cài đặt này áp dụng riêng cho thiết bị đang dùng.</p>
+<p id="notifyHint" style="font-size:13px; color:var(--warn-text);"></p>
+<button type="button" class="btn btn-primary btn-sm" id="notifyBtn">Bật thông báo</button>
+</div>
+
+<!-- Cài đặt Kiểu 1: Ưu đãi đồng loạt toàn tiệm & Quy tắc chống xung đột -->
         <div class="card">
           <div class="card-top">
             <strong style="font-size:14px; color:var(--primary);">Ưu đãi toàn tiệm</strong>
@@ -11991,14 +11998,26 @@ function drawAccents(cur){
 #bulkBar label,.pick{display:inline-flex;gap:7px;align-items:center;font-size:13px;font-weight:600;cursor:pointer}
 #bulkBar input,.pick input{width:18px;height:18px;accent-color:var(--son)}
 #bulkBar .tg-select{width:190px}
-.card-tools{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.order-stub{display:flex;flex-direction:column;gap:6px}
+.order-stub .row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
+.stub-total{color:var(--primary);font-size:15px;white-space:nowrap}
+.stub-items{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.stub-btns{display:flex;gap:6px;margin-left:auto}
+.steps{display:flex;flex-wrap:wrap;gap:4px}
+.step{font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;border:1px dashed var(--border);color:var(--muted)}
+.step.done{border-style:solid;background:var(--accent-soft);color:#2E5A36}
+.step.now{border-style:solid;background:var(--warn-bg);color:var(--warn-text)}
 .toast.act{display:flex;gap:12px;align-items:center;pointer-events:auto;bottom:calc(84px + env(safe-area-inset-bottom));z-index:8999}
 .toast.act.news{bottom:calc(150px + env(safe-area-inset-bottom))}
 .qv{position:fixed;inset:0;z-index:55;display:none;justify-content:flex-end;background:rgba(43,36,32,.22)}
 .qv.open{display:flex}
 .qv aside{width:min(400px,100%);height:100%;overflow-y:auto;padding:16px;padding-bottom:calc(24px + env(safe-area-inset-bottom));background:rgba(255,252,247,.94);backdrop-filter:var(--blur);box-shadow:var(--lift);display:flex;flex-direction:column;gap:12px;animation:qvIn .25s var(--ease)}
-.qv .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.qv .card{margin:0;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.qv-head{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-16px;z-index:5;margin:-16px -16px 0;padding:14px 16px;background:#FFFCF7;border-bottom:1px solid var(--border)}
+.qv .order-card{margin:0;flex-shrink:0;display:flex;flex-direction:column;gap:12px;overflow:visible;overflow-wrap:anywhere}
+.qv-sec{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border);padding-top:10px;font-size:13px}
+.qv-sec h4{font-family:"Lora",serif;font-size:14px;color:var(--primary)}
+.qv-chips,.qv-edit{display:flex;flex-wrap:wrap;gap:6px}
+.qv-edit{justify-content:flex-end;gap:12px}
 @keyframes qvIn{from{transform:translateX(100%)}}
 @media(prefers-reduced-motion:reduce){.qv aside{animation:none}}
 </style>
@@ -12086,7 +12105,7 @@ const bar = make("div", "card", `<label><input type="checkbox" id="bulkAll"> <sp
 <select id="bulkStatus" class="select" aria-label="Chuyển các đơn đã chọn sang"><option value="Đã xác nhận">Đã xác nhận</option><option value="Đang giao">Đang giao</option><option value="Hoàn thành">Hoàn thành</option><option value="Đã hủy">Đã hủy</option></select>
 <button type="button" class="btn btn-primary btn-sm" id="bulkApply">Áp dụng</button>`);
 bar.id = "bulkBar"; $("ordersList").before(bar); initCustomSelects(bar);
-const visible = () => [...$("ordersList").querySelectorAll(".order-card")].map(c => c.dataset.orderId);
+const visible = () => [...$("ordersList").querySelectorAll(".order-stub")].map(c => c.dataset.orderId);
 function syncBar() {
   const v = visible();
   [...picked].forEach(id => { if (!v.includes(id)) picked.delete(id); });
@@ -12106,48 +12125,116 @@ $("bulkApply").onclick = async () => {
   picked.clear(); schedule(ok, status);
 };
 
-/* 5: ngăn xem nhanh */
-const drawer = make("div", "qv", `<aside role="dialog" aria-modal="true" aria-label="Xem nhanh đơn"></aside>`);
+/* 5: thẻ gọn bên ngoài, toàn bộ chi tiết và nút nằm trong ngăn "Xem" */
+const drawer = make("div", "qv", `<aside role="dialog" aria-modal="true" aria-label="Chi tiết đơn"></aside>`);
 document.body.append(drawer);
-let openId = null;
-const close = () => { openId = null; drawer.classList.remove("open"); };
+let openId = null, fulls = new Map();
+const close = () => { closeAllCustomSelects(); closeAllOrderTemplateMenus(); openId = null; drawer.classList.remove("open"); };
 function renderDrawer() {
   if (!openId) return;
-  const o = find(openId); if (!o) return close();
-  const id = openId, panel = drawer.firstChild, e = escapeHtml;
-  const next = Object.keys(RANK).filter(s => s !== "Đang chuẩn bị" && RANK[s] > RANK[o.status]);
-  panel.innerHTML = `<div class="row"><h3>Đơn #${e(id)}</h3><button type="button" class="mini-pill-btn" data-a="close">Đóng</button></div>
-  <div class="row"><span class="badge badge-info">${e(o.status)}</span><span class="trend-sub">${e(formatOrderCreatedAt(o.createdAt, id))}</span></div>
-  <div class="card"><strong>${e(o.customerName)}</strong><br>${e(String(o.phone || "").replace(/^'/, ""))}<br>${e(o.address || "")}</div>
-  <div class="card">${formatOrderItemsListHtml(o)}</div>
-  <div class="card"><div class="row"><span>Thanh toán</span><span>${e(o.paymentMethod || "")}</span></div><div class="row"><strong>Tổng</strong><strong>${fmtVND(o.total)}</strong></div>${o.note ? `<div>Ghi chú: ${e(o.note)}</div>` : ""}</div>
-  ${next.length ? `<button type="button" class="btn btn-primary" data-a="next">Chuyển sang ${next[0]}</button>` : ""}
-  <button type="button" class="btn btn-soft" data-a="edit">Sửa đơn</button>`;
-  panel.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
-    if (b.dataset.a === "next") return schedule([id], next[0]);
-    close(); if (b.dataset.a === "edit") openEditOrderModal(id);
-  });
+  const card = fulls.get(openId); if (!card) return close();
+  const panel = drawer.firstChild, top = panel.scrollTop;
+  const head = make("div", "qv-head", `<h3>Đơn #${escapeHtml(openId)}</h3><button type="button" class="mini-pill-btn">Đóng</button>`);
+  head.lastChild.onclick = close;
+  panel.replaceChildren(head, card); panel.scrollTop = top;
 }
 drawer.onclick = e => { if (e.target === drawer) close(); };
-addEventListener("keydown", e => { if (e.key === "Escape") close(); });
-function openDrawer(id) { openId = String(id); renderDrawer(); drawer.classList.add("open"); }
+addEventListener("keydown", e => { if (e.key === "Escape" && !document.querySelector(".modal-backdrop.open")) close(); });
+function openDrawer(id) {
+  openId = String(id);
+  if (!fulls.has(openId) && find(openId)) { resetOrderFiltersForAdminTask(); adminOrderTaskFilter = ""; setOrderScope(isConsignmentOrder(find(openId)) ? "consign" : "sale"); setOrderFilter("Tất cả"); }
+  renderDrawer(); if (openId) { drawer.classList.add("open"); drawer.firstChild.scrollTop = 0; }
+}
+/* Gom các khối có sẵn của thẻ thành từng mục, giữ nguyên nút và sự kiện */
+function arrange(card) {
+  const q = s => card.querySelector(s);
+  const section = (title, nodes) => {
+    nodes = nodes.filter(Boolean); if (!nodes.length) return;
+    const s = make("section", "qv-sec", `<h4>${title}</h4>`); s.append(...nodes); card.append(s);
+  };
+  const top = q(".card-top"), details = q(".order-secondary-details"), items = q(".order-items-box");
+  const rows = [...card.querySelectorAll(".cust-info-row")];
+  const money = items ? [...items.children].slice(-2).filter(n => !n.querySelector("button") && /Tiền hàng|Đã thanh toán|Còn |COD|Chờ chuyển/.test(n.textContent)) : [];
+  const note = items?.nextElementSibling;
+  const actions = q(".order-controls-wrap"), tools = q(".order-tools"), consign = q(".consign-actions");
+  const edit = [...card.querySelectorAll(".tool-icon")];
+  const chips = [...card.querySelectorAll(".tool-chip")];
+  const track = q(".tracking-row"), audit = q(".order-audit-details");
+  const editRow = make("div", "qv-edit"); editRow.append(...edit);
+  section("Xử lý đơn", [actions, editRow]);
+  section("Khách nhận", rows);
+  section("Sản phẩm", [items, note]);
+  section("Thanh toán", [...money, consign, chips.length ? Object.assign(make("div", "qv-chips"), {}) : null]);
+  card.querySelector(".qv-chips")?.append(...chips);
+  section("Giao hàng", [track]);
+  section("Lịch sử", [audit]);
+  details?.remove(); tools?.remove(); card.prepend(top);
+}
+function stub(o, id) {
+  const done = o.status === "Hoàn thành", cancelled = o.status === "Đã hủy", consign = isConsignmentOrder(o);
+  const paid = o.paymentMethod === "Đã thanh toán CK" || done;
+  const deposit = Number(o.depositAmount || 0), confirmed = String(o.depositConfirmed).toUpperCase() === "TRUE";
+  const rank = RANK[o.status] ?? 0;
+  const step = (text, state) => `<span class="step ${state}">${state === "done" ? "✓ " : ""}${text}</span>`;
+  const pay = paid ? ["Đã thanh toán", "done"] : deposit ? (confirmed ? ["Đã cọc", "now"] : ["Chờ cọc", "now"]) : o.paymentMethod === "COD" ? ["Thu COD", ""] : ["Chờ chuyển khoản", "now"];
+  const packed = String(o.packingStatus) === "packed" || rank >= 3;
+  const steps = cancelled ? `<span class="badge badge-danger">Đã hủy</span>` : [
+    step(rank >= 1 ? "Xác nhận" : "Chờ xác nhận", rank >= 1 ? "done" : "now"),
+    consign ? "" : step(...pay),
+    step(packed ? "Đóng gói" : "Chuẩn bị", packed ? "done" : rank >= 1 ? "now" : ""),
+    step(rank >= 4 ? "Đã giao" : rank === 3 ? "Đang giao" : "Giao hàng", rank >= 4 ? "done" : rank === 3 ? "now" : ""),
+    step("Hoàn thành", done ? "done" : "")].join("");
+  let items = [];
+  try { items = JSON.parse(o.itemsJson || "[]"); } catch (e) {}
+  const names = items.map(i => `${i.name || "Sản phẩm"} ×${i.qty || 1}`);
+  const due = deposit && confirmed ? Number(o.balanceDue ?? o.total - deposit) : Number(o.total || 0);
+  const money = consign ? `Còn ${fmtVND(getConsignmentTotals(id).balance)}` : paid || cancelled ? "" : deposit && !confirmed ? `Chờ cọc ${fmtVND(deposit)}` : `Còn thu ${fmtVND(due)}`;
+  const lots = getOrderLotStatusBadges(o);
+  const flags = cancelled || done ? "" : lots + (orderHasPreorderItems(o) && !lots ? `<span class="badge badge-warn">Đặt làm 1–3 tuần</span>` : "") + (o.note ? `<span class="badge badge-info">Có ghi chú</span>` : "");
+  const next = cancelled || done ? null : rank < 1 ? ["Đã xác nhận", "Xác nhận"] : rank < 3 ? ["Đang giao", "Giao hàng"] : ["Hoàn thành", "Hoàn thành"];
+  const el = make("div", "card order-stub", `<div class="row"><label class="pick"><input type="checkbox"> #${escapeHtml(id)}</label><span class="trend-sub">${escapeHtml(formatOrderCreatedAt(o.createdAt, id))}</span></div>
+  <div class="row"><strong>${escapeHtml(o.customerName)}${consign ? ` <span class="badge badge-info">Ký gửi</span>` : ""}</strong><strong class="stub-total">${fmtVND(consign ? getConsignmentGoodsValue(o) : o.total)}</strong></div>
+  <div class="row trend-sub"><span class="stub-items">${escapeHtml(names.join(", "))}</span><span>${money}</span></div>
+  <div class="steps" aria-label="Tiến trình đơn">${steps}</div>
+  <div class="row"><div class="steps">${flags}</div><div class="stub-btns">${next ? `<button type="button" class="btn btn-primary btn-sm" data-a="next">${next[1]}</button>` : ""}<button type="button" class="btn btn-soft btn-sm" data-a="view">Xem</button></div></div>`);
+  el.dataset.orderId = id;
+  const input = el.querySelector("input"); input.value = id;
+  input.onchange = () => { input.checked ? picked.add(id) : picked.delete(id); syncBar(); };
+  el.querySelector('[data-a="view"]').onclick = () => openDrawer(id);
+  el.querySelector('[data-a="next"]')?.addEventListener("click", () => schedule([id], next[0]));
+  return el;
+}
 
 const render = window.renderOrders;
 window.renderOrders = function () {
   render.apply(this, arguments);
+  fulls = new Map();
   $("ordersList").querySelectorAll(".order-card").forEach(card => {
-    const id = card.dataset.orderId;
-    const tools = make("div", "card-tools", `<label class="pick"><input type="checkbox"> Chọn</label><button type="button" class="btn btn-soft btn-sm">Xem nhanh</button>`);
-    const input = tools.querySelector("input"); input.value = id;
-    input.onchange = () => { input.checked ? picked.add(id) : picked.delete(id); syncBar(); };
-    tools.lastChild.onclick = () => openDrawer(id);
-    card.prepend(tools);
+    const id = card.dataset.orderId, o = find(id);
+    card.replaceWith(stub(o, id)); arrange(card); fulls.set(id, card);
   });
   syncBar(); renderTrend(); renderDrawer();
 };
 
-/* 6: báo đơn mới */
+/* 6: báo đơn mới, bật tắt trong Cài đặt (lưu riêng từng thiết bị) */
+const NKEY = "adminNotifyNewOrder";
+const pref = () => { try { return localStorage.getItem(NKEY); } catch (e) { return null; } };
+function syncNotify() {
+  const on = pref() === "1", blocked = window.Notification?.permission === "denied";
+  $("notifyBadge").textContent = on ? "Đang bật" : "Đang tắt";
+  $("notifyBadge").className = `badge ${on ? "badge-ok" : "badge-hidden"}`;
+  $("notifyBtn").textContent = on ? "Tắt thông báo" : "Bật thông báo";
+  $("notifyHint").textContent = !window.Notification ? "Trình duyệt này không hỗ trợ thông báo hệ thống; đơn mới vẫn hiện trong trang." : blocked ? "Trình duyệt đang chặn thông báo. Hãy cho phép trong cài đặt của trang." : "";
+}
+$("notifyBtn").onclick = async () => {
+  const turnOn = pref() !== "1";
+  if (turnOn && window.Notification?.permission === "default") await Notification.requestPermission();
+  try { localStorage.setItem(NKEY, turnOn ? "1" : "0"); } catch (e) {}
+  syncNotify(); showToast(turnOn ? "Đã bật thông báo đơn mới." : "Đã tắt thông báo đơn mới.");
+};
+syncNotify();
 let known = null, fresh = [];
+
 const news = make("div", "toast act news", `<span></span><button type="button" class="btn btn-primary btn-sm">Xem</button><button type="button" class="btn btn-soft btn-sm">Đóng</button>`);
 document.body.append(news);
 const hideNews = () => { fresh = []; news.classList.remove("show"); };
@@ -12159,23 +12246,18 @@ window.applyAllData = function (data) {
   const ids = allOrders.map(o => String(o.orderId));
   if (known) {
     const added = ids.filter(id => !known.has(id));
-    if (added.length) {
+    if (added.length && pref() !== "0") {
       fresh.push(...added);
       const text = fresh.length > 1 ? `Có ${fresh.length} đơn mới` : `Đơn mới #${fresh[0]}`;
       news.firstChild.textContent = text; news.classList.add("show");
-      if (window.Notification?.permission === "granted" && document.hidden) try { new Notification(text); } catch (e) {}
+      if (pref() === "1" && window.Notification?.permission === "granted" && document.hidden) try { new Notification(text); } catch (e) {}
     }
   } else known = new Set();
   ids.forEach(id => known.add(id));
 };
-if (window.Notification?.permission === "default") {
-  const b = make("button", "btn btn-soft btn-sm", "Bật thông báo đơn mới");
-  b.type = "button"; b.onclick = async () => { await Notification.requestPermission(); b.remove(); };
-  $("bulkBar").append(b);
-}
 /* Vẫn kiểm tra đơn khi tab đang ẩn (trình duyệt có thể làm chậm nhịp này) */
 setInterval(() => {
-  if (document.hidden && window.Notification?.permission === "granted" && $("refreshBtn").style.display !== "none" && !isAdminBusy()) loadAllData("auto");
+  if (document.hidden && pref() === "1" && window.Notification?.permission === "granted" && $("refreshBtn").style.display !== "none" && !isAdminBusy()) loadAllData("auto");
 }, AUTO_EVERY_MS);
 if (allOrders.length) { known = new Set(allOrders.map(o => String(o.orderId))); renderOrders(); }
 })();
