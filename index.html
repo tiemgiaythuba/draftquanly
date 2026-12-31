@@ -1130,7 +1130,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         
         <div class="card ov-card" id="ovMix"></div>
         
-        <div class="card ov-card"><strong>Công cụ khác</strong><div class="ov-short"><button type="button" class="btn btn-soft" onclick="switchTab('faqs')">Hỏi đáp</button><button type="button" class="btn btn-soft" onclick="switchTab('feedback')">Đánh giá</button></div></div>
+        <div class="card ov-card"><strong>Công cụ khác</strong><div class="ov-short"><button type="button" class="btn btn-soft" onclick="switchTab('feedback')">Đánh giá</button></div></div>
       </section>
 
       <!-- TAB 1: ĐƠN HÀNG -->
@@ -1199,7 +1199,6 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       <section id="tabProducts" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
           <div class="search-field"><input type="text" id="productSearchInput" aria-label="Tìm sản phẩm trong kho" class="input" placeholder="Tìm sản phẩm..." oninput="renderProducts(); updateSearchClearButton(this)" /><button type="button" class="search-clear-btn" aria-label="Xóa tìm kiếm sản phẩm" onclick="clearSearchInput('productSearchInput', renderProducts)">×</button></div>
-          <button type="button" class="btn btn-primary" onclick="openProductModal()">+ Thêm sản phẩm</button>
         </div>
         <div class="filter-pills" id="productStatusFilters">
           <button type="button" class="pill active" onclick="setProductFilter('all', this)">Tất cả</button>
@@ -1214,16 +1213,15 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       </section>
 
       <!-- TAB 3: HỎI - ĐÁP -->
-      <section id="tabFaqs" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
-          <span style="font-size:13px; color:var(--muted);">Câu trả lời chuẩn để trợ lý tư vấn:</span>
-          <button type="button" class="btn btn-primary" onclick="openFaqModal()">+ Thêm câu hỏi</button>
-        </div>
-        <div id="faqsList"></div>
-      </section>
+      
 
       <!-- TAB 4: LỊCH SỬ CHAT KHÁCH HÀNG -->
       <section id="tabChats" style="display:none;">
+        <div class="ov-range ord-view chat-view" role="group" aria-label="Chế độ xem Chat">
+          <button type="button" data-view="log" aria-pressed="true" onclick="setChatView('log')">Lịch sử chat</button>
+          <button type="button" data-view="faq" aria-pressed="false" onclick="setChatView('faq')">Hỏi đáp</button>
+        </div>
+        <div id="chatLogView">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
           <div class="search-field"><input type="text" id="chatSearchInput" aria-label="Tìm nội dung hội thoại" class="input" placeholder="Tìm tên khách, SĐT, mã đơn, nội dung hỏi..." oninput="renderChatLogs(); updateSearchClearButton(this)" /><button type="button" class="search-clear-btn" aria-label="Xóa tìm kiếm chat" onclick="clearSearchInput('chatSearchInput', renderChatLogs)">×</button></div>
           <button type="button" id="clearAllChatsBtn" class="btn btn-danger btn-sm" onclick="clearAllChatsConfirm(this)">Xóa toàn bộ lịch sử</button>
@@ -1235,6 +1233,8 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           <button type="button" class="pill" id="pillUnansweredChats" onclick="setChatFilter('unanswered', this)">AI chưa trả lời được</button>
         </div>
         <div id="chatLogsList"></div>
+        </div>
+        <div id="faqView" hidden><p class="ov-note" style="margin-bottom:10px">Câu trả lời chuẩn để trợ lý tư vấn.</p><div id="faqsList"></div></div>
       </section>
 
       <!-- TAB 5: FEEDBACK KHÁCH HÀNG -->
@@ -2454,7 +2454,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     const ADMIN_TRUSTED_DEVICE_STORAGE_KEY = "tiemgiay_admin_trusted_device_v1";
     const ADMIN_TAB_STORAGE_KEY = "tiemgiay_admin_active_tab_v1";
     const ADMIN_TRUSTED_DEVICE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-    const ADMIN_VALID_TABS = ["overview", "orders", "products", "faqs", "chats", "feedback", "settings"];
+    const ADMIN_VALID_TABS = ["overview", "orders", "products", "chats", "feedback", "settings"];
 
     function saveAdminSession(token) {
       adminSessionToken = String(token || "");
@@ -4032,6 +4032,9 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       feedback: { label: "Thêm feedback", title: "Thêm feedback", run: "resetFeedbackForm" }
     };
 
+    ADMIN_QUICK_ACTIONS.overview = ADMIN_QUICK_ACTIONS.orders;
+    ADMIN_QUICK_ACTIONS.chats = ADMIN_QUICK_ACTIONS.faqs;
+
     function updateAdminQuickAction(tab) {
       const btn = document.getElementById("quickOrderFab");
       if (!btn) return;
@@ -4067,15 +4070,18 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     function switchTab(tab) {
       const wantPack = tab === "packaging";
       if (wantPack) tab = "orders";
+      const wantFaq = tab === "faqs";
+      if (wantFaq) tab = "chats";
       if (!ADMIN_VALID_TABS.includes(tab)) return;
       if (tab === "orders") setOrderView(wantPack ? "pack" : "list");
+      if (tab === "chats") setChatView(wantFaq ? "faq" : "log");
       if (adminActiveTab && adminActiveTab !== tab) saveAdminViewState(adminActiveTab);
       adminActiveTab = tab;
       saveAdminTab(tab);
       if (tab !== "orders") adminOrderTaskFilter = "";
       if (tab === "products" && productsNeedRender) { renderProducts(); productsNeedRender = false; }
       updateAdminQuickAction(tab);
-      const dockTab = { faqs: "chats", feedback: "overview" }[tab] || tab;
+      const dockTab = { feedback: "overview" }[tab] || tab;
       ADMIN_VALID_TABS.forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         const navBtn = document.getElementById("nav" + cap);
@@ -4087,6 +4093,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       });
       document.body.classList.remove("dock-hidden");
       document.body.classList.toggle("dock-plus", !!ADMIN_QUICK_ACTIONS[tab]);
+      window.closeSettingWindow?.();
       closeOrderDetail();
       closeAdminNav();
       window.scrollTo({ top: 0, left: 0, behavior: "auto" });
@@ -11992,12 +11999,18 @@ function drawAccents(cur){
     [/ship|giao/i,'M3 6h11v10H3zM14 9h4l3 4v3h-7M7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z'],
     [/mail/i,'M3 6h18v12H3zM3 7l9 7 9-7'],
     [/\bAI\b|gemini/i,'M5 8h14v11H5zM12 8V4M9 13h.01M15 13h.01']];
-  const open=new Set((()=>{try{return JSON.parse(localStorage.getItem('tg_set_open')||'[]')}catch(e){return []}})());
   function set(card,on){
+    if(on){
+      tab.querySelectorAll('.set-card.open').forEach(c=>c!==card&&set(c,false));
+      // giữ chỗ cũ để các thẻ khác không bị xê dịch
+      if(!card.classList.contains('open')){const h=document.createElement('div');h.className='set-hold';h.style.height=card.offsetHeight+'px';card.before(h);card.hold=h;}
+    }else card.hold?.remove();
     card.classList.toggle('open',on);card.firstElementChild.setAttribute('aria-expanded',on);
-    on?open.add(card.dataset.key):open.delete(card.dataset.key);
-    try{localStorage.setItem('tg_set_open',JSON.stringify([...open]))}catch(e){}
+    document.body.classList.toggle('set-open',!!tab.querySelector('.set-card.open'));
   }
+  window.closeSettingWindow=()=>tab.querySelectorAll('.set-card.open').forEach(c=>set(c,false));
+  document.addEventListener('click',e=>{if(e.target===document.body)closeSettingWindow();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('.modal-backdrop.open'))closeSettingWindow();});
   function setup(){
     tab.querySelectorAll('.card:not(.set-card)').forEach(card=>{
       const head=card.querySelector(':scope>.card-top');
@@ -12012,7 +12025,8 @@ function drawAccents(cur){
       const flip=e=>{if(e.target!==head&&e.target.closest('button,input,select,a,label'))return;e.preventDefault();set(card,!card.classList.contains('open'));};
       head.addEventListener('click',flip);
       head.addEventListener('keydown',e=>{if(e.target===head&&(e.key==='Enter'||e.key===' '))flip(e);});
-      set(card,open.has(title));
+      const x=document.createElement('button');x.type='button';x.className='set-close';x.textContent='✕';x.setAttribute('aria-label','Đóng');x.onclick=()=>set(card,false);head.append(x);
+      set(card,false);
     });
   }
   window.openSetCard=el=>{const c=el.closest('.set-card');if(c)set(c,true);};
@@ -12226,7 +12240,7 @@ function setOrderView(view) {
   document.getElementById("ordListView").hidden = view !== "list";
   const tools = document.getElementById("ordToolView");
   tools.hidden = view !== "wait" && view !== "cust";
-  document.querySelectorAll(".ord-view button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+  document.querySelectorAll("#tabOrders .ord-view button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
   if (view === "pack") renderPackingTab();
   else if (view === "list") { if (allOrders.length) renderOrders(); }
   else {
@@ -12295,6 +12309,22 @@ img.od-ava { object-fit:cover; border-radius:12px; }
 window.openTool = kind => { switchTab("orders"); setOrderView(kind); };
 const baseGoToProduct = goToInventoryProduct;
 goToInventoryProduct = id => { baseGoToProduct(id); setTimeout(() => openProductDetail(id), 150); };
+</script>
+<style>
+.chat-view { max-width:420px; }
+html body #tabSettings .set-card.open > .card-top::after { display:none; }
+.set-close { display:none; }
+body.set-open { overflow:hidden; }
+body.set-open::after { content:""; position:fixed; inset:0; z-index:50; background:rgba(46,41,35,.4); }
+html body #tabSettings .set-card.open { position:fixed !important; z-index:51 !important; left:12px; right:12px; top:6vh; top:6dvh; max-width:640px; max-height:86vh; max-height:86dvh; margin:0 auto !important; overflow-y:auto; overscroll-behavior:contain; background:var(--tone,#F8F4EE) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; transform:none !important; box-shadow:0 18px 50px rgba(46,41,35,.3) !important; }
+html body #tabSettings .set-card.open .set-close { display:block; flex:0 0 36px; height:36px; margin-left:auto; border:0; border-radius:50%; background:rgba(var(--son-rgb),.1); color:var(--text); cursor:pointer; }
+</style>
+<script>
+function setChatView(view) {
+  document.getElementById("chatLogView").hidden = view !== "log";
+  document.getElementById("faqView").hidden = view !== "faq";
+  document.querySelectorAll(".chat-view button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+}
 </script>
 </body>
 </html>
