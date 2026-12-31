@@ -12989,6 +12989,17 @@ html body .order-status-row :is(.tg-select-trigger,select.select,.order-main-act
 html body .order-main-actions{align-items:center;grid-template-columns:minmax(0,1fr) 44px}
 html body .order-main-actions .order-more-btn{width:44px;height:44px}
 html body .order-tools .tool-chip{height:40px}
+/* Màn đăng nhập: ẩn header */
+html body:not(.authed) header.topbar{display:none!important}
+html body:not(.authed) main.container{padding-top:max(40px,env(safe-area-inset-top))}
+/* Thanh thao tác đơn: tan dần vào thẻ, không còn mảng màu tách rời */
+html body #ordersList .od-body .order-controls-wrap{background:transparent;border:0;padding-top:28px;margin-top:0}
+html body #ordersList .od-body .order-controls-wrap::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(transparent,rgba(255,255,255,.82) 34%,rgba(255,255,255,.94));-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);-webkit-mask-image:linear-gradient(transparent,#000 34%);mask-image:linear-gradient(transparent,#000 34%)}
+/* Một kiểu tab con cho mọi tab */
+html body :is(.ord-view,.ov-range,.set-view,.scope-switch,#productStatusFilters,#chatFilterPills){display:flex;gap:0;width:max-content;max-width:100%;margin:0 0 12px;padding:0;overflow-x:auto;scrollbar-width:none;border:1px solid rgba(var(--son-rgb),.22);border-radius:12px;background:rgba(255,255,255,.55)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(46,40,36,.08)}
+html body :is(.ord-view,.ov-range,.set-view,.scope-switch,#productStatusFilters,#chatFilterPills)>button{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;margin:0;padding:0 14px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--muted);font:600 13px inherit;font-family:inherit;white-space:nowrap}
+html body :is(.ord-view,.ov-range,.set-view,.scope-switch,#productStatusFilters,#chatFilterPills)>button:is(.active,[aria-pressed="true"]){background:rgba(var(--son-rgb),.16)!important;color:var(--son-d);font-weight:700}
+@media (min-width:720px){html body .ord-panel .scope-switch{margin-left:auto}}
 </style>
 <script>
 (function(){
@@ -12996,7 +13007,7 @@ var P=[['Mặc định','#f7f4ee','#e3a18f','#f0c47a','#8fbdb6'],['Biển','#f0f
 var saved;try{saved=JSON.parse(localStorage.getItem('tg_bg'))}catch(e){}
 var cur=Array.isArray(saved)&&saved.length===4?saved:P[0].slice(1),inputs=[].slice.call(document.querySelectorAll('#bgCustom input')),list=document.getElementById('bgList');
 function paintAccents(){var k=window.adminPend||localStorage.getItem('tg_accent_admin')||'son';accentGrid('adminAccentList',k,cur.slice(1),function(n){window.adminPend=n;applyAccent(n,true);paintAccents()})}
-function paint(){var s=document.documentElement.style;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=cur[0];paintAccents();s.setProperty('--bg0',cur[0]);for(var i=1;i<4;i++)s.setProperty('--bg'+i,cur[i]+'99');inputs.forEach(function(e,i){e.value=cur[i]});
+function paint(){var s=document.documentElement.style;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=cur[0];paintAccents();s.setProperty('--bg0',cur[0]);s.setProperty('--tone',cur[0]);for(var i=1;i<4;i++)s.setProperty('--bg'+i,cur[i]+'99');inputs.forEach(function(e,i){e.value=cur[i]});
 [].forEach.call(list.children,function(b,i){b.setAttribute('aria-checked',String(P[i].slice(1).join()===cur.join()))})}
 P.forEach(function(t){var b=document.createElement('button');b.type='button';b.setAttribute('role','radio');var i=document.createElement('i');i.style.background='linear-gradient(135deg,'+t[2]+','+t[3]+','+t[4]+')';b.append(i,t[0]);b.onclick=function(){cur=t.slice(1);paint()};list.appendChild(b)});
 inputs.forEach(function(e,i){e.oninput=function(){cur=cur.slice();cur[i]=e.value;paint()}});
