@@ -11878,12 +11878,12 @@ function renderCustList() {
     const el = e.target.closest("button, summary, [role=button]");
     if (!el || el.disabled) return;
     const small = el.offsetWidth < 120;
-    const down = el.animate({ scale: small ? .92 : .975 }, { duration:110, easing:"ease-out", fill:"forwards" });
+    const down = el.animate({ scale: small ? "0.965 0.975" : "0.992 0.988" }, { duration:180, easing:"cubic-bezier(.33,1,.68,1)", fill:"forwards" });
     const up = () => {
       ["pointerup", "pointercancel"].forEach(t => removeEventListener(t, up, true));
       const from = getComputedStyle(el).scale;
       down.cancel();
-      el.animate([{ scale: from === "none" ? 1 : from }, { scale:1 }], { duration:320, easing:"cubic-bezier(.3,1.7,.5,1)" });
+      el.animate([{ scale: from === "none" ? "1 1" : from }, { scale: small ? "1.012 0.994" : "1.002 0.999", offset:.55 }, { scale:"1 1" }], { duration:520, easing:"cubic-bezier(.37,0,.22,1)" });
     };
     ["pointerup", "pointercancel"].forEach(t => addEventListener(t, up, true));
   }, true);
@@ -12757,10 +12757,10 @@ html body #tabSettings[style*="block"] { display:grid !important; }
 /* Màn hình lớn: cửa sổ nằm bên phải, trang co sang trái */
 @media (min-width:1000px) {
   html body { --side:460px; transition:padding-right .25s ease; }
-  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden]))) { padding-right:calc(var(--side) + 12px); overflow:auto; }
-  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden]))) { --dc:calc(50% - var(--side) / 2 + 30px); }
-  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden]))).dock-plus { --dc:calc(50% - var(--side) / 2); }
-  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden]))) #adminNavDock .quick-order-fab { left:calc(50% - var(--side) / 2 + var(--dw) / 2 + 8px); }
+  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden])),:has(.admin-notes-dock.open)) { padding-right:calc(var(--side) + 12px); overflow:auto; }
+  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden])),:has(.admin-notes-dock.open)) { --dc:calc(50% - var(--side) / 2 + 30px); }
+  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden])),:has(.admin-notes-dock.open)).dock-plus { --dc:calc(50% - var(--side) / 2); }
+  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden])),:has(.admin-notes-dock.open)) #adminNavDock .quick-order-fab { left:calc(50% - var(--side) / 2 + var(--dw) / 2 + 8px); }
 
   html body .modal-backdrop:not(#adminConfirmModal) { justify-content:flex-end; align-items:stretch; padding:12px; background:transparent; pointer-events:none; }
   html body .modal-backdrop:not(#adminConfirmModal) > .modal-card { width:var(--side); max-width:var(--side) !important; height:100%; max-height:none !important; pointer-events:auto; box-shadow:0 8px 32px rgba(46,41,35,.2); }
@@ -12776,10 +12776,10 @@ html body #tabSettings[style*="block"] { display:grid !important; }
 }
 /* Khi trang bị co lại mà không đủ chỗ cho bảng đơn: dùng dạng thẻ */
 @media (min-width:1000px) and (max-width:1599px) {
-  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden]))) .od-thead { display:none; }
-  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden]))) #ordersList .od-row { grid-template-columns:auto auto minmax(0,1fr) auto; grid-template-areas:"ava name name total" "ava id date date" "ava pay stat stat"; justify-items:start; }
-  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden]))) #ordersList :is(.od-chan,.od-items) { display:none; }
-  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden]))) #ordersList .od-total { justify-self:end; }
+  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden])),:has(.admin-notes-dock.open)) .od-thead { display:none; }
+  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden])),:has(.admin-notes-dock.open)) #ordersList .od-row { grid-template-columns:auto auto minmax(0,1fr) auto; grid-template-areas:"ava name name total" "ava id date date" "ava pay stat stat"; justify-items:start; }
+  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden])),:has(.admin-notes-dock.open)) #ordersList :is(.od-chan,.od-items) { display:none; }
+  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden])),:has(.admin-notes-dock.open)) #ordersList .od-total { justify-self:end; }
 }
 @media (prefers-reduced-motion:reduce) { html body { transition:none; } }
 </style>
@@ -12787,7 +12787,7 @@ html body #tabSettings[style*="block"] { display:grid !important; }
 // Màn hình lớn: bấm ra ngoài khung bên phải thì đóng, bấm trúng mục khác thì chuyển sang mục đó
 (() => {
   const wide = matchMedia("(min-width:1000px)");
-  const KEEP = ".modal-card, .od-body, .set-card.open, .admin-reminders-card, #adminConfirmModal, #adminNoteErrorLayer, #dtPicker, .tg-select-menu, .order-more-menu, .lightbox-backdrop, .toast, #adminNotesDock, .admin-notes-dock";
+  const KEEP = ".modal-card, .od-body, .set-card.open, .admin-reminders-card, #adminConfirmModal, #adminNoteErrorLayer, #dtPicker, .tg-select-menu, .order-more-menu, .lightbox-backdrop, .toast";
   const closeViews = () => { closeOrderDetail(); window.closeSettingWindow?.(); };
   const closeAll = () => {
     // Gọi đúng hàm đóng sẵn có của từng cửa sổ qua cú bấm vào nền của nó
@@ -12812,6 +12812,46 @@ html body #tabSettings[style*="block"] { display:grid !important; }
   switchTab = reset(switchTab);
   setOrderView = reset(setOrderView);
   setChatView = reset(setChatView);
+})();
+</script>
+<style>
+/* Kính mờ toàn trang */
+:root { --g-bg:linear-gradient(145deg,rgba(255,255,255,.66),rgba(255,252,247,.34)); --g-blur:blur(16px) saturate(1.7); --g-shine:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35); }
+html body :is(.topbar,.admin-dock,#tabOverview .card,#tabSettings .set-card,#bellMenu,.tg-select-menu,.order-more-menu,#dtPicker,.dt-card,.toast,.od-body,.admin-notes-panel,.admin-reminders-card,.admin-note-error-card) { background:var(--g-bg) !important; -webkit-backdrop-filter:var(--g-blur) !important; backdrop-filter:var(--g-blur) !important; border:1px solid rgba(255,255,255,.85); box-shadow:var(--g-shine),0 8px 28px rgba(72,45,32,.10); }
+/* Phần tử nhỏ, lặp nhiều: chỉ giả kính (không làm mờ) để cuộn vẫn mượt */
+html body :is(.od-row,.ord-tiles button,.ord-panel,.draft-row,.admin-note-item,.hd-btn,.hd-search,.btn:not(.btn-primary,.btn-accent),.mini-pill-btn,.pill:not(.active),.tool-icon,.tool-chip,.nav-fab,.od-close,.set-close,input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea,.tg-select-trigger) { background-image:var(--g-bg); box-shadow:var(--g-shine),0 3px 12px rgba(72,45,32,.07); border-color:rgba(255,255,255,.9); }
+html body .hd-search input { background:none; box-shadow:none; }
+html body :is(.btn-primary,.btn-accent) { background-image:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,0) 55%); box-shadow:var(--halo-son); }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) { html body :is(.od-body,.admin-notes-panel,.tg-select-menu,#bellMenu) { background:#FCFBF8 !important; } }
+/* Nhấn nhẹ, phần lún do hiệu ứng chất lỏng đảm nhiệm */
+html body :is(button,.btn,.pill,.nav-fab,.admin-nav-item,.tool-icon,.tool-chip,.mini-pill-btn,.order-more-btn):not(:disabled):active { transform:none; }
+html body :is(button,a) { transition:box-shadow .45s var(--ease),background-color .35s,color .35s,opacity .35s; }
+/* Icon hai lớp */
+.dock-btn svg .soft, .admin-notes-fab svg .soft, #bellBtn svg .soft { fill:currentColor; stroke:none; opacity:.16; }
+.dock-btn.active svg .soft { opacity:.34; }
+#tabSettings .set-card > .card-top svg path { fill:currentColor; fill-opacity:.13; }
+@keyframes liq-in { from { opacity:0; translate:36px 0; scale:.985 1; } 70% { opacity:1; translate:-3px 0; scale:1.002 1; } }
+@media (min-width:1000px) {
+  html body .admin-notes-dock.open { left:auto; right:12px; top:12px; bottom:12px; width:var(--side); height:auto; transform:none; z-index:55; }
+  html body .admin-notes-dock.open .admin-notes-fab { display:none; }
+  html body .admin-notes-dock.open .admin-notes-panel { position:absolute; inset:0; width:100%; max-width:none; height:100%; max-height:none; border-radius:22px; transform:none; }
+  html body :is(.card.open .od-body,.modal-backdrop.open:not(#adminConfirmModal) > .modal-card,.admin-notes-dock.open .admin-notes-panel) { animation:liq-in .5s cubic-bezier(.33,1,.68,1) !important; }
+}
+@media (prefers-reduced-motion:reduce) { html body :is(.od-body,.modal-card,.admin-notes-panel) { animation:none !important; } }
+</style>
+<script>
+(() => {
+  const soft = d => `<path class="soft" d="${d}"/><path d="${d}"/>`;
+  const icons = {
+    "#navOverview": soft("M5 4h4a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1zM15 12h4a1 1 0 011 1v6a1 1 0 01-1 1h-4a1 1 0 01-1-1v-6a1 1 0 011-1z")+'<path d="M5 16h4a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1v-2a1 1 0 011-1zM15 4h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5a1 1 0 011-1z"/>',
+    "#navOrders": soft("M6 3h12a1 1 0 011 1v17l-2.3-1.6L14.3 21 12 19.4 9.7 21l-2.4-1.6L5 21V4a1 1 0 011-1z")+'<path d="M9 8h6M9 12h6M9 16h3"/>',
+    "#navProducts": soft("M12 3l8 4.3v9.4L12 21l-8-4.3V7.3z")+'<path d="M4.3 7.5L12 11.7l7.7-4.2M12 11.7V21M8 5.2l8 4.3"/>',
+    "#navChats": soft("M12 4c4.7 0 8.5 3.2 8.5 7.3s-3.8 7.3-8.5 7.3c-1 0-2-.1-2.9-.4L4.5 20l1.3-3.6C4.4 15 3.5 13.3 3.5 11.3 3.5 7.200 7.3 4 12 4z")+'<path d="M8.5 11.3h.01M12 11.3h.01M15.500 11.3h.01"/>',
+    "#navSettings": '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/>'+soft("M16 4.500a2.500 2.500 0 110 5 2.500 2.500 0 010-5zM8 14.500a2.500 2.500 0 110 5 2.500 2.500 0 010-5z"),
+    "#bellBtn": soft("M6 16.500V11a6 6 0 0112 0v5.500l1.500 1.500h-15z")+'<path d="M10 21h4M12 3v2"/>',
+    "#adminNotesToggle": soft("M7 3h11a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z")+'<path d="M3.500 8H7M3.500 12H7M3.500 16H7M10 8.500h6M10 12.500h6M10 16.500h3"/>'
+  };
+  Object.entries(icons).forEach(([sel, html]) => { const svg = document.querySelector(sel + " svg"); if (svg) svg.innerHTML = html; });
 })();
 </script>
 </body>
