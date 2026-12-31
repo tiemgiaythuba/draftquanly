@@ -1036,14 +1036,21 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
   <header class="topbar" aria-label="Thanh đầu trang — bấm để về đầu trang">
     <div class="brand">
       <img src="logo.png" alt="Logo Tiệm giấy Thứ Ba" width="34" height="34" decoding="async" onerror="this.style.display='none'" />
-      <h1>Quản lý — Tiệm giấy Thứ Ba</h1>
+      <h1 id="crumb">Tiệm giấy Thứ Ba</h1>
+    </div>
+    <div class="hd-search authed-only">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input type="search" id="hdSearch" placeholder="Tìm đơn hàng, sản phẩm..." aria-label="Tìm kiếm" autocomplete="off">
+      <kbd>Ctrl K</kbd>
     </div>
     <div class="topbar-actions">
-      <button type="button" id="accountBtn" class="topbar-icon-btn" title="Tài khoản" aria-label="Tài khoản" aria-expanded="false" aria-controls="accountMenu" onclick="toggleAccountMenu()">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+      <button type="button" id="bellBtn" class="hd-btn authed-only" aria-label="Thông báo" aria-expanded="false" aria-controls="bellMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Zm4 5h4"/></svg><span id="bellCount" hidden></span></button>
+      <button type="button" id="accountBtn" class="hd-btn hd-user" title="Tài khoản" aria-label="Tài khoản" aria-expanded="false" aria-controls="accountMenu" onclick="toggleAccountMenu()">
+        <span class="hd-ava" id="hdAva">?</span><span class="hd-name"><strong id="hdName">Tài khoản</strong><small id="hdRole"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
     </div>
   </header>
+      <div id="bellMenu" hidden></div>
       <div id="accountMenu" hidden>
         <div id="accountWho" hidden></div>
         <a href="index.html" target="_blank" class="account-item" title="Mở trang khách" aria-label="Mở trang khách">
@@ -1130,7 +1137,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         
         <div class="card ov-card" id="ovMix"></div>
         
-        <div class="card ov-card"><strong>Công cụ khác</strong><div class="ov-short"><button type="button" class="btn btn-soft" onclick="switchTab('feedback')">Đánh giá</button></div></div>
+        
       </section>
 
       <!-- TAB 1: ĐƠN HÀNG -->
@@ -1220,6 +1227,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         <div class="ov-range ord-view chat-view" role="group" aria-label="Chế độ xem Chat">
           <button type="button" data-view="log" aria-pressed="true" onclick="setChatView('log')">Lịch sử chat</button>
           <button type="button" data-view="faq" aria-pressed="false" onclick="setChatView('faq')">Hỏi đáp</button>
+          <button type="button" data-view="fb" aria-pressed="false" onclick="setChatView('fb')">Đánh giá</button>
         </div>
         <div id="chatLogView">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
@@ -1234,11 +1242,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         </div>
         <div id="chatLogsList"></div>
         </div>
-        <div id="faqView" hidden><p class="ov-note" style="margin-bottom:10px">Câu trả lời chuẩn để trợ lý tư vấn.</p><div id="faqsList"></div></div>
-      </section>
-
-      <!-- TAB 5: FEEDBACK KHÁCH HÀNG -->
-      <section id="tabFeedback" style="display:none;">
+        <div id="fbView" hidden>
         <!-- Quản lý feedback khách hàng -->
         <div class="card">
           <div class="card-top">
@@ -1282,7 +1286,12 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           <div id="feedbackAdminList"></div>
         </div>
 
+      </div>
+        <div id="faqView" hidden><p class="ov-note" style="margin-bottom:10px">Câu trả lời chuẩn để trợ lý tư vấn.</p><div id="faqsList"></div></div>
       </section>
+
+      <!-- TAB 5: FEEDBACK KHÁCH HÀNG -->
+      
 
       <!-- TAB 6: CÀI ĐẶT -->
       <section id="tabSettings" style="display:none;">
@@ -2454,7 +2463,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     const ADMIN_TRUSTED_DEVICE_STORAGE_KEY = "tiemgiay_admin_trusted_device_v1";
     const ADMIN_TAB_STORAGE_KEY = "tiemgiay_admin_active_tab_v1";
     const ADMIN_TRUSTED_DEVICE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-    const ADMIN_VALID_TABS = ["overview", "orders", "products", "chats", "feedback", "settings"];
+    const ADMIN_VALID_TABS = ["overview", "orders", "products", "chats", "settings"];
 
     function saveAdminSession(token) {
       adminSessionToken = String(token || "");
@@ -4061,7 +4070,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       if (action === "resetFeedbackForm") {
         resetFeedbackForm();
         document.getElementById("feedbackCustomerInput")?.focus();
-        document.getElementById("tabFeedback")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById("fbView")?.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
       if (typeof window[action] === "function") window[action]();
@@ -4070,18 +4079,18 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     function switchTab(tab) {
       const wantPack = tab === "packaging";
       if (wantPack) tab = "orders";
-      const wantFaq = tab === "faqs";
-      if (wantFaq) tab = "chats";
+      const wantFaq = tab === "faqs", wantFb = tab === "feedback";
+      if (wantFaq || wantFb) tab = "chats";
       if (!ADMIN_VALID_TABS.includes(tab)) return;
       if (tab === "orders") setOrderView(wantPack ? "pack" : "list");
-      if (tab === "chats") setChatView(wantFaq ? "faq" : "log");
+      if (tab === "chats") setChatView(wantFaq ? "faq" : wantFb ? "fb" : "log");
       if (adminActiveTab && adminActiveTab !== tab) saveAdminViewState(adminActiveTab);
       adminActiveTab = tab;
       saveAdminTab(tab);
       if (tab !== "orders") adminOrderTaskFilter = "";
       if (tab === "products" && productsNeedRender) { renderProducts(); productsNeedRender = false; }
       updateAdminQuickAction(tab);
-      const dockTab = { feedback: "overview" }[tab] || tab;
+      const dockTab = tab;
       ADMIN_VALID_TABS.forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         const navBtn = document.getElementById("nav" + cap);
@@ -12321,10 +12330,118 @@ html body #tabSettings .set-card.open .set-close { display:block; flex:0 0 36px;
 </style>
 <script>
 function setChatView(view) {
-  document.getElementById("chatLogView").hidden = view !== "log";
-  document.getElementById("faqView").hidden = view !== "faq";
+  for (const [id, v] of [["chatLogView", "log"], ["faqView", "faq"], ["fbView", "fb"]]) document.getElementById(id).hidden = view !== v;
   document.querySelectorAll(".chat-view button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+  updateAdminQuickAction(view === "fb" ? "feedback" : "chats");
 }
+</script>
+<style>
+html body .topbar { top:8px; margin:8px 12px 0; padding:8px 10px; min-height:0; gap:8px; flex-wrap:wrap; border:1px solid #fff; border-radius:22px; background:rgba(255,252,247,.82); -webkit-backdrop-filter:blur(16px) saturate(1.8); backdrop-filter:blur(16px) saturate(1.8); box-shadow:0 6px 20px rgba(46,41,35,.1); }
+html body .topbar::before { content:none; }
+.topbar .brand { flex:1; }
+html body .brand h1 { font-family:inherit; font-size:13px; font-weight:400; color:var(--muted); }
+#crumb b { color:var(--text); }
+.hd-search { display:flex; align-items:center; gap:8px; order:3; flex:1 0 100%; min-height:40px; padding:0 12px; border-radius:14px; border:1px solid var(--border); background:rgba(255,255,255,.6); cursor:text; }
+.hd-search input { flex:1; min-width:0; border:0; background:none; font:inherit; font-size:14px; color:var(--text); outline:none; }
+.hd-search:focus-within { border-color:var(--son); }
+.hd-search kbd { display:none; font:inherit; font-size:11px; color:var(--muted); border:1px solid var(--border); border-radius:6px; padding:1px 6px; }
+.topbar svg { width:19px; height:19px; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.hd-btn { position:relative; display:flex; align-items:center; justify-content:center; gap:8px; min-width:40px; height:40px; padding:0 6px; border:1px solid var(--border); border-radius:14px; background:rgba(255,255,255,.6); font:inherit; color:var(--text); cursor:pointer; }
+#bellCount { position:absolute; top:-5px; right:-5px; min-width:18px; padding:0 4px; border-radius:9px; background:var(--son); color:#fff; font-size:11px; font-weight:700; line-height:18px; }
+.hd-ava { width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:rgba(var(--son-rgb),.14); color:var(--son); font-size:12px; font-weight:700; }
+.hd-name { display:none; text-align:left; line-height:1.2; }
+.hd-name strong { display:block; font-size:13px; }
+.hd-name small { font-size:11px; color:var(--muted); }
+#bellMenu { position:fixed; z-index:90; width:min(300px, calc(100vw - 24px)); max-height:60vh; overflow-y:auto; padding:6px; border-radius:18px; border:1px solid #fff; background:var(--tone,#F8F4EE); box-shadow:0 14px 40px rgba(46,41,35,.25); font-size:13px; }
+#bellMenu[hidden] { display:none; }
+#bellMenu button { display:flex; justify-content:space-between; gap:10px; width:100%; min-height:44px; align-items:center; padding:0 12px; border:0; border-radius:12px; background:none; font:inherit; color:var(--text); text-align:left; cursor:pointer; }
+#bellMenu button:hover { background:rgba(var(--son-rgb),.08); }
+#bellMenu p { padding:12px; color:var(--muted); }
+body:not(.authed) .authed-only, body:not(.authed) .hd-name { display:none !important; }
+#tabOrders .search-filter-bar .search-field, #tabProducts .search-field, #tabChats #chatLogView .search-field { display:none; }
+@media (min-width:720px) {
+  html body .topbar { margin-inline:28px; flex-wrap:nowrap; }
+  .hd-search { order:0; flex:0 1 440px; }
+  .hd-search kbd { display:block; }
+  .hd-name { display:block; }
+}
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const TAB_NAMES = { overview:"Tổng quan", orders:"Đơn hàng", products:"Sản phẩm", chats:"Chat", settings:"Cài đặt" };
+  const updateCrumb = () => {
+    const view = document.querySelector("#tab" + adminActiveTab.charAt(0).toUpperCase() + adminActiveTab.slice(1) + " .ord-view [aria-pressed='true']");
+    const parts = ["Tiệm giấy", TAB_NAMES[adminActiveTab]];
+    if (view) parts.push(view.textContent.replace(/\(\d+\)/, "").trim());
+    $("crumb").innerHTML = parts.map((x, i) => i === parts.length - 1 ? `<b>${x}</b>` : x).join(" › ");
+  };
+
+  // Tìm kiếm: chuyển từ khóa vào ô tìm của tab đang mở; tab không có ô tìm thì tìm trong đơn hàng
+  const target = () => ({ orders:"orderSearchInput", products:"productSearchInput", chats:"chatSearchInput", settings:"voucherSearchInput" })[adminActiveTab];
+  const apply = () => {
+    const input = $(target());
+    if (!input) return;
+    input.value = $("hdSearch").value;
+    input.dispatchEvent(new Event("input", { bubbles:true }));
+  };
+  $("hdSearch").addEventListener("input", () => {
+    if (!target()) return;
+    if (adminActiveTab === "orders" && $("ordListView").hidden) setOrderView("list");
+    if (adminActiveTab === "chats" && $("chatLogView").hidden) setChatView("log");
+    apply();
+  });
+  $("hdSearch").addEventListener("keydown", e => {
+    if (e.key !== "Enter" || target()) return;
+    const q = e.target.value;
+    switchTab("orders");
+    e.target.value = q;
+    apply();
+  });
+  addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("hdSearch").focus(); } });
+
+  // Thông báo lấy từ danh sách việc cần xử lý
+  const renderBell = () => {
+    const tasks = getAdminActionTasks().filter(t => t.count > 0), total = tasks.reduce((n, t) => n + t.count, 0);
+    $("bellCount").hidden = !total;
+    $("bellCount").textContent = total > 99 ? "99+" : total;
+    $("bellMenu").innerHTML = tasks.map(t => `<button type="button" data-key="${t.key}"><span>${escapeHtml(t.label)}</span><b>${t.count}</b></button>`).join("") || "<p>Không có việc nào cần xử lý.</p>";
+  };
+  const showBell = open => {
+    $("bellMenu").hidden = !open;
+    $("bellBtn").setAttribute("aria-expanded", String(open));
+    if (!open) return;
+    renderBell();
+    const r = $("bellBtn").getBoundingClientRect(), menu = $("bellMenu");
+    menu.style.top = `${r.bottom + 8}px`;
+    menu.style.left = `${Math.max(12, r.right - menu.offsetWidth)}px`;
+  };
+  document.addEventListener("click", e => {
+    const item = e.target.closest("#bellMenu button");
+    if (item) { showBell(false); openAdminTask(item.dataset.key); return; }
+    if (e.target.closest("#bellBtn")) showBell($("bellMenu").hidden);
+    else if (!e.target.closest("#bellMenu")) showBell(false);
+  });
+  addEventListener("keydown", e => { if (e.key === "Escape") showBell(false); });
+
+  // Nối vào các hàm sẵn có
+  const after = (fn, extra) => function (...args) { const out = fn.apply(this, args); extra(...args); return out; };
+  renderAdminActionList = after(renderAdminActionList, renderBell);
+  applyAdminMe = after(applyAdminMe, me => {
+    $("hdName").textContent = me.name;
+    $("hdRole").textContent = me.role === "owner" ? "Chủ tiệm" : "Quản trị viên";
+    $("hdAva").textContent = String(me.name || "?").trim().split(/\s+/).slice(-2).map(w => w[0]).join("").toUpperCase();
+  });
+  setLoggedInUi = after(setLoggedInUi, on => document.body.classList.toggle("authed", !!on));
+  setChatView = after(setChatView, updateCrumb);
+  setOrderView = after(setOrderView, updateCrumb);
+  switchTab = after(switchTab, () => {
+    if (adminActiveTab === "chats" && !$("fbView").hidden) updateAdminQuickAction("feedback");
+    $("hdSearch").value = $(target())?.value || "";
+    updateCrumb();
+  });
+  if ($("dashboardView").style.display === "block") document.body.classList.add("authed");
+})();
 </script>
 </body>
 </html>
