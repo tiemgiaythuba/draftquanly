@@ -1283,6 +1283,14 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           <textarea id="uiPauseMsg" class="textarea" maxlength="200" rows="2" placeholder="Lời nhắn khi tạm ngưng"></textarea>
           <button type="button" class="btn btn-primary btn-sm" onclick="saveShopUi({noticeOn:uiNoticeOn.checked,notice:uiNotice.value,paused:uiPaused.checked,pauseMsg:uiPauseMsg.value},'Đã lưu')">Lưu</button>
         </div>
+        <div class="card" id="bgBox">
+          <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Màu nền</strong></div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Chỉ đổi trang quản lý trên máy này.</p>
+          <div id="bgList" role="radiogroup" aria-label="Chủ đề màu nền"></div>
+          <p style="font-size:13px;font-weight:600;margin:16px 0 8px">Tự pha màu</p>
+          <div id="bgCustom"><label>Nền<input type="color"></label><label>Mảng 1<input type="color"></label><label>Mảng 2<input type="color"></label><label>Mảng 3<input type="color"></label></div>
+          <div class="lg-actions" style="margin-top:14px"><button type="button" class="btn btn-primary btn-sm" id="bgSave">Lưu màu nền</button></div>
+        </div>
         <div class="card" id="glassBox">
           <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Kính lỏng</strong></div>
           <div class="lg-demo" aria-hidden="true"><div>Xem trước</div></div>
@@ -1299,7 +1307,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Màu sắc</strong></div>
           <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Áp dụng cho cả hai trang. Màu dịp lễ được ưu tiên.</p>
           <div id="accentList" role="radiogroup" aria-label="Màu nhấn"></div>
-          <p style="font-size:13px; font-weight:600; margin:16px 0 10px;">Tông nền</p>
+          <p style="font-size:13px; font-weight:600; margin:16px 0 10px;">Tông nền trang khách</p>
           <div id="toneList" class="acc-grid" role="radiogroup" aria-label="Tông nền"></div>
           <div class="form-group" style="margin-top:14px;"><label for="uiFont">Cỡ chữ trang khách</label><select id="uiFont" class="select"><option value="md">Vừa</option><option value="lg">Lớn</option></select></div>
           <button type="button" class="btn btn-primary btn-sm" onclick="saveLook(this)">Lưu giao diện</button>
@@ -12796,7 +12804,7 @@ html body #tabSettings[style*="block"] { display:grid !important; }
 // Màn hình lớn: bấm ra ngoài khung bên phải thì đóng, bấm trúng mục khác thì chuyển sang mục đó
 (() => {
   const wide = matchMedia("(min-width:1000px)");
-  const KEEP = ".modal-card, .od-body, .set-card.open, .admin-reminders-card, #adminConfirmModal, #adminNoteErrorLayer, #dtPicker, .tg-select-menu, .order-more-menu, .lightbox-backdrop, .toast";
+  const KEEP = ".topbar, #bellMenu, #accountMenu, .modal-card, .od-body, .set-card.open, .admin-reminders-card, #adminConfirmModal, #adminNoteErrorLayer, #dtPicker, .tg-select-menu, .order-more-menu, .lightbox-backdrop, .toast";
   const closeViews = () => { closeOrderDetail(); window.closeSettingWindow?.(); };
   const closeAll = () => {
     // Gọi đúng hàm đóng sẵn có của từng cửa sổ qua cú bấm vào nền của nó
@@ -12946,5 +12954,32 @@ html body :is(.admin-dock,.topbar,.admin-notes-dock,.nav-fab,.card-top) svg{stro
 html body :is(.dock-btn,.admin-notes-fab,#bellBtn) svg .soft{opacity:0!important}
 html body #tabSettings .set-card>.card-top svg path{fill-opacity:0}
 </style>
+<style>
+.set-card>.card-top::after{display:none!important}
+/* Nút không dính vào ô phía trên */
+html body :is(.card,.modal-card,.od-body) :is(.form-group,.grid-2,.tg-select,select,textarea,input.input)~:is(.btn,.lg-actions,div:has(>.btn)){margin-top:14px}
+html body #accentBox>.btn{margin-top:16px}
+body::after{background:radial-gradient(circle at 12% 16%,var(--bg1,#e3a18f88),transparent 34%),radial-gradient(circle at 90% 14%,var(--bg2,#f0c47a88),transparent 36%),radial-gradient(circle at 55% 95%,var(--bg3,#8fbdb688),transparent 42%),var(--bg0,transparent)!important}
+#bgList{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+html body #bgList button{padding:5px;border:1px solid #fff;border-radius:16px;background:rgba(255,255,255,.55);font:inherit;font-size:12px;color:var(--text);cursor:pointer}
+#bgList i{display:block;height:44px;border-radius:12px;margin-bottom:4px}
+html body #bgList button[aria-checked=true]{box-shadow:0 0 0 2px var(--son);font-weight:700}
+#bgCustom{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:12px;text-align:center}
+html body #bgCustom input{display:block;width:100%;height:40px;margin-top:4px;padding:3px;border-radius:12px;cursor:pointer}
+</style>
+<script>
+(function(){
+var P=[['Mặc định','#f7f4ee','#e3a18f','#f0c47a','#8fbdb6'],['Biển','#f0f6f8','#8cc7e0','#a8dcd4','#9fb6e3'],['Rừng','#f1f4ee','#8fb596','#b7c98a','#7fafa3'],['Thiên nhiên','#f5f6ee','#b5d49a','#f2d58c','#9fd0d0'],['Sa mạc','#faf3ea','#e7b184','#f0d29a','#d99a85'],['Hoàng hôn','#fbf1ee','#f2a58c','#f3c77e','#b9a0d0'],['Bình minh','#fdf5f0','#f7bfb0','#fbe0a6','#b9d8ee'],['Hoa anh đào','#fcf4f6','#f3b6c6','#f9d5cf','#cfd9b8'],['Oải hương','#f6f4fa','#bfb0e0','#dcc4e6','#aebfe6'],['Trà xanh','#f5f7ef','#c3d6a0','#e3e2ac','#a9ceb4'],['Cà phê sữa','#f7f2ec','#cbab8f','#e6cfae','#b9a596'],['Mùa thu','#faf3eb','#df9a6c','#e8c173','#b98579'],['Tuyết','#f6f8fa','#cbd9e8','#e4e2ee','#c5e0e2'],['Đào','#fdf4ee','#f8b99a','#f9d3a8','#f0aab0'],['San hô','#fcf3f0','#f09c8d','#f7c6a3','#93cdc6'],['Cực quang','#f2f6f7','#9be0bd','#a9c4f0','#cfaee6'],['Ruộng lúa','#f8f6ea','#e6cd6e','#bfd17e','#a6cbd4'],['Sương núi','#f3f5f4','#a9bfc2','#c6d3c2','#c3bfd4']];
+var saved;try{saved=JSON.parse(localStorage.getItem('tg_bg'))}catch(e){}
+var cur=Array.isArray(saved)&&saved.length===4?saved:P[0].slice(1),inputs=[].slice.call(document.querySelectorAll('#bgCustom input')),list=document.getElementById('bgList');
+function paint(){var s=document.documentElement.style;s.setProperty('--bg0',cur[0]);for(var i=1;i<4;i++)s.setProperty('--bg'+i,cur[i]+'99');inputs.forEach(function(e,i){e.value=cur[i]});
+[].forEach.call(list.children,function(b,i){b.setAttribute('aria-checked',String(P[i].slice(1).join()===cur.join()))})}
+P.forEach(function(t){var b=document.createElement('button');b.type='button';b.setAttribute('role','radio');var i=document.createElement('i');i.style.background='linear-gradient(135deg,'+t[2]+','+t[3]+','+t[4]+')';b.append(i,t[0]);b.onclick=function(){cur=t.slice(1);paint()};list.appendChild(b)});
+inputs.forEach(function(e,i){e.oninput=function(){cur=cur.slice();cur[i]=e.value;paint()}});
+document.getElementById('bgSave').onclick=function(){try{localStorage.setItem('tg_bg',JSON.stringify(cur));showToast('Đã lưu màu nền')}catch(e){showToast('Máy này không cho lưu')}};
+paint();
+var m=document.getElementById('bellMenu');if(m)document.body.appendChild(m);
+})();
+</script>
 </body>
 </html>
