@@ -1147,13 +1147,15 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           <div class="ord-head-actions"><button type="button" class="btn btn-soft" onclick="exportTaxRevenueCsv()">Xuất sổ thuế</button><button type="button" class="btn btn-primary" onclick="openQuickOrderModal()">+ Tạo đơn</button></div>
         </div>
         <div class="ov-range ord-view" role="group" aria-label="Chế độ xem đơn hàng">
-          <button type="button" data-view="list" aria-pressed="true" onclick="setOrderView('list')">Đơn</button>
+          <button type="button" data-view="list" aria-pressed="true" onclick="setOrderView('list')">Đơn hàng</button>
+          <button type="button" data-view="draft" aria-pressed="false" onclick="setOrderView('draft')">Đơn nháp <span id="draftCount"></span></button>
           <button type="button" data-view="pack" aria-pressed="false" onclick="setOrderView('pack')">Đóng gói <span id="packCount"></span></button>
-          <button type="button" data-view="wait" aria-pressed="false" onclick="setOrderView('wait')">Chờ hàng</button>
-          <button type="button" data-view="cust" aria-pressed="false" onclick="setOrderView('cust')">Khách</button>
+          <button type="button" data-view="wait" aria-pressed="false" onclick="setOrderView('wait')">Đơn chờ <span id="waitCount"></span></button>
+          <button type="button" data-view="cust" aria-pressed="false" onclick="setOrderView('cust')">Hồ sơ khách</button>
         </div>
         <div id="ordPackView" hidden><p class="ov-note">Chọn đơn để gom hàng. Không tự trừ kho.</p><div id="packingWorkspace" aria-live="polite"></div></div>
         <div id="ordToolView" hidden></div>
+        <div id="ordDraftView" hidden></div>
         <div id="ordListView">
         <section id="adminActionCard" class="admin-action-card" aria-labelledby="adminActionTitle">
           <div class="admin-action-head"><strong id="adminActionTitle" style="font-size:14px;color:var(--primary);">Danh sách cần xử lý</strong><span id="adminActionTotal" class="badge badge-info">0 việc</span></div>
@@ -2217,6 +2219,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
 
         <div id="qoTotalsSummary" style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px; font-size:13px;"></div>
 
+        <button type="button" class="btn btn-soft" onclick="saveOrderDraft()">Lưu nháp</button>
         <button type="submit" class="btn btn-primary" id="saveQuickOrderBtn">Lưu &amp; Tạo đơn</button>
       </form>
 
@@ -10929,6 +10932,7 @@ ${auditHtml}
       try {
         const res = await callApi({ action: "create_admin_order", order: orderPayload });
         allOrders = res.orders || [];
+        window.onQuickOrderCreated?.();
         if (res.products) allProducts = res.products;
         if (Array.isArray(res.vouchers)) {
           allVouchers = res.vouchers;
@@ -12105,7 +12109,7 @@ function renderOverview() {
   };
   const start = today - ovDays + 1, current = between(start, today), previous = between(start - ovDays, start - 1);
   const c = stat(current), p = stat(previous);
-  document.querySelectorAll(".ov-range button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.days) === ovDays)));
+  document.querySelectorAll("#tabOverview .ov-range button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.days) === ovDays)));
   const kpi = (label, value, change) => `<div class="card"><span>${label}</span><b>${value}</b>${change}</div>`;
   document.getElementById("ovKpis").innerHTML =
     kpi("Doanh thu", fmtVND(c.revenue), delta(c.revenue, p.revenue)) +
@@ -12162,7 +12166,7 @@ function renderOverview() {
     <div class="ov-row"><span>Khách quay lại</span><b>${back}</b></div>`;
 
 }
-document.querySelectorAll(".ov-range button").forEach(b => b.onclick = () => { ovDays = Number(b.dataset.days); renderOverview(); });
+document.querySelectorAll("#tabOverview .ov-range button").forEach(b => b.onclick = () => { ovDays = Number(b.dataset.days); renderOverview(); });
 
 // Dock: cuộn xuống nội dung thì ẩn, cuộn ngược lại thì hiện
 (() => {
@@ -12259,12 +12263,14 @@ html #ordersList .od-body .order-controls-wrap :is(.tg-select-menu,.order-more-m
 function setOrderView(view) {
   document.getElementById("ordPackView").hidden = view !== "pack";
   document.getElementById("ordListView").hidden = view !== "list";
+  document.getElementById("ordDraftView").hidden = view !== "draft";
+  if (view === "draft") renderDrafts();
   const tools = document.getElementById("ordToolView");
   tools.hidden = view !== "wait" && view !== "cust";
   document.querySelectorAll("#tabOrders .ord-view button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
   if (view === "pack") renderPackingTab();
   else if (view === "list") { if (allOrders.length) renderOrders(); }
-  else {
+  else if (view === "wait" || view === "cust") {
     tools.appendChild(document.getElementById("toolBody"));
     ({ wait: renderWaitTool, cust: renderCustTool })[view]();
   }
@@ -12517,6 +12523,140 @@ function orderItemsBrief(o) {
   };
   const baseRender = renderOrders;
   renderOrders = function (...args) { const out = baseRender.apply(this, args); renderHead(); return out; };
+})();
+</script>
+<style>
+/* Thanh nút chuyển mục: một khung liền, mục đang chọn được tô nền */
+html body :is(.ord-view, .ov-range, #productStatusFilters, .set-view) { display:flex; gap:0; width:max-content; max-width:100%; margin:0 0 12px; padding:0; overflow-x:auto; scrollbar-width:none; border:1px solid var(--border); border-radius:14px; background:rgba(255,255,255,.45); }
+html body :is(.ord-view, .ov-range, #productStatusFilters, .set-view) > button { flex:0 0 auto; display:flex; align-items:center; gap:7px; min-height:42px; margin:0; padding:0 14px; border:0; border-radius:0; background:transparent; box-shadow:none; font:inherit; font-size:13px; font-weight:600; color:var(--muted); white-space:nowrap; cursor:pointer; }
+html body :is(.ord-view, .ov-range, #productStatusFilters, .set-view) > button:is([aria-pressed="true"], #productStatusFilters .active) { background:rgba(var(--son-rgb),.16); color:var(--son); }
+:is(.ord-view, #productStatusFilters) button span:not(:empty) { min-width:20px; height:20px; padding:0 5px; border-radius:10px; display:inline-grid; place-items:center; background:rgba(var(--son-rgb),.12); font-size:11px; }
+#ordDraftView, #ordToolView { font-size:13px; }
+.draft-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:12px; margin-bottom:8px; border:1px solid #fff; border-radius:16px; background:rgba(255,255,255,.62); }
+.draft-row div { flex:1; min-width:170px; }
+.draft-row small { display:block; color:var(--muted); }
+#tabSettings .set-card[hidden] { display:none !important; }
+.set-view { column-span:all; }
+</style>
+<script>
+const DRAFT_KEY = "tg_order_drafts";
+let currentDraftId = "";
+const readDrafts = () => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || "[]"); } catch (e) { return []; } };
+function writeDrafts(list) {
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(list)); } catch (e) { showToast("Trình duyệt không cho lưu nháp."); return false; }
+  updateTabCounts();
+  return true;
+}
+function saveOrderDraft() {
+  const fields = {};
+  document.querySelectorAll("#quickOrderForm :is(input,select,textarea)[id]").forEach(el => { fields[el.id] = el.type === "checkbox" ? el.checked : el.value; });
+  if (!quickOrderItems.length && !fields.qoCustName && !fields.qoCustPhone) { showToast("Đơn còn trống, chưa có gì để lưu."); return; }
+  const id = currentDraftId || String(Date.now());
+  const draft = { id, savedAt: Date.now(), fields, items: quickOrderItems, requestId: quickOrderRequestId, shipManual: qoShipManualOverride, discountManual: qoDiscountManualOverride, source: qoResolvedDiscountSource, voucher: qoResolvedVoucherCode };
+  if (!writeDrafts([draft, ...readDrafts().filter(d => d.id !== id)])) return;
+  currentDraftId = id;
+  closeQuickOrderModal();
+  showToast("Đã lưu đơn nháp");
+  if (!document.getElementById("ordDraftView").hidden) renderDrafts();
+}
+function openOrderDraft(id) {
+  const d = readDrafts().find(x => x.id === id);
+  if (!d) return;
+  openQuickOrderModal();
+  resetQuickOrderDraft();
+  const set = key => {
+    const el = document.getElementById(key);
+    if (!el) return;
+    if (el.type === "checkbox") el.checked = d.fields[key]; else el.value = d.fields[key];
+  };
+  set("qoChannel");
+  syncQuickOrderChannel();
+  quickOrderItems = JSON.parse(JSON.stringify(d.items || []));
+  qoShipManualOverride = d.shipManual; qoDiscountManualOverride = d.discountManual;
+  qoResolvedDiscountSource = d.source || ""; qoResolvedVoucherCode = d.voucher || "";
+  quickOrderRequestId = d.requestId || quickOrderRequestId;
+  Object.keys(d.fields).forEach(set);
+  document.getElementById("qoShipFee").disabled = !d.shipManual;
+  document.getElementById("qoDepositAmount").style.display = d.fields.qoDepositPercent === "amount" ? "" : "none";
+  renderQuickOrderItems();
+  recalcQuickOrderTotals();
+  currentDraftId = id;
+}
+async function deleteOrderDraft(id) {
+  if (!await showAdminConfirm("Xóa đơn nháp này?", { title: "Xóa đơn nháp", confirmText: "Xóa" })) return;
+  writeDrafts(readDrafts().filter(d => d.id !== id));
+  if (currentDraftId === id) currentDraftId = "";
+  renderDrafts();
+}
+function renderDrafts() {
+  document.getElementById("ordDraftView").innerHTML = `<p class="ov-note" style="margin-bottom:8px">Đơn nháp chỉ lưu trên trình duyệt này, chưa trừ kho.</p><button type="button" class="btn btn-primary" style="margin-bottom:10px" onclick="resetQuickOrderDraft(); openQuickOrderModal()">+ Thêm đơn nháp</button>` + (readDrafts().map(d => `<div class="draft-row"><div><strong>${escapeHtml(d.fields.qoCustName || "Chưa có tên khách")}</strong><small>${(d.items || []).length} mục · lưu ${formatVnDateDisplay(d.savedAt)}</small></div><button type="button" class="btn btn-primary btn-sm" onclick="openOrderDraft('${escapeAttrJs(d.id)}')">Tiếp tục</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteOrderDraft('${escapeAttrJs(d.id)}')">Xóa</button></div>`).join("") || "<p>Chưa có đơn nháp. Khi tạo đơn, bấm “Lưu nháp” để làm tiếp sau.</p>");
+}
+window.onQuickOrderCreated = () => {
+  if (!currentDraftId) return;
+  writeDrafts(readDrafts().filter(d => d.id !== currentDraftId));
+  currentDraftId = "";
+};
+function updateTabCounts() {
+  const put = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = n || ""; };
+  put("draftCount", readDrafts().length);
+  put("waitCount", allWaitlist.filter(w => !String(w.status || "").startsWith("Đã báo")).length);
+  const pack = allOrders.filter(o => o.packingStatus === "picking" || (o.status === "Đã xác nhận" && !String(o.packingSessionId || "").trim())).length;
+  put("packCount", pack);
+}
+(() => {
+  const after = (fn, extra) => function (...args) { const out = fn.apply(this, args); extra(); return out; };
+  resetQuickOrderDraft = after(resetQuickOrderDraft, () => { currentDraftId = ""; });
+  renderOrders = after(renderOrders, updateTabCounts);
+  renderPackingTab = after(renderPackingTab, updateTabCounts);
+  const baseMark = markWaiter;
+  markWaiter = async (...args) => { await baseMark(...args); updateTabCounts(); };
+  updateTabCounts();
+
+  // Cài đặt: chia nhóm
+  const GROUPS = [["all","Tất cả"],["shop","Cửa hàng",/thông báo, nhận|màu|hiệu ứng|tài khoản/i],["sale","Bán hàng",/ưu đãi|voucher|ngân hàng|ship|vận chuyển/i],["link","Kết nối",/zalo|telegram|email|AI/i]];
+  const tab = document.getElementById("tabSettings"), bar = document.createElement("div");
+  bar.className = "set-view";
+  bar.innerHTML = GROUPS.map(([k, label]) => `<button type="button" data-group="${k}" aria-pressed="${k === "all"}">${label}</button>`).join("");
+  tab.prepend(bar);
+  bar.onclick = e => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const rule = GROUPS.find(g => g[0] === btn.dataset.group)[2];
+    bar.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+    tab.querySelectorAll(".set-card").forEach(c => { c.hidden = !!rule && !rule.test(c.dataset.key); });
+  };
+})();
+</script>
+<style>
+/* Thanh nút con trong từng tab: khung kính, ô đang chọn tô kín, số đếm tròn */
+html body :is(.ord-view, .ov-range, #productStatusFilters, .set-view) { border-color:rgba(var(--son-rgb),.22); border-radius:12px; background:rgba(255,255,255,.55); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); box-shadow:inset 0 1px 0 #fff, 0 3px 10px rgba(46,41,35,.07); }
+html body :is(.ord-view, .ov-range, #productStatusFilters, .set-view) > button { justify-content:center; min-height:44px; padding:0 14px; }
+html body :is(.ord-view, .ov-range, #productStatusFilters, .set-view) > button:focus-visible { outline:2px solid var(--son); outline-offset:-3px; }
+html body .ord-view button span:not(:empty) { background:rgba(var(--son-rgb),.1); box-shadow:0 0 0 1px rgba(255,255,255,.7); font-variant-numeric:tabular-nums; }
+/* Mờ mép để báo còn nút bị khuất, vuốt ngang để xem */
+html body .seg-r { -webkit-mask-image:linear-gradient(90deg,#000 85%,transparent); mask-image:linear-gradient(90deg,#000 85%,transparent); }
+html body .seg-l { -webkit-mask-image:linear-gradient(270deg,#000 85%,transparent); mask-image:linear-gradient(270deg,#000 85%,transparent); }
+html body .seg-l.seg-r { -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent); mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent); }
+</style>
+<script>
+(() => {
+  document.querySelectorAll(".ord-view, .ov-range, #productStatusFilters, .set-view").forEach(bar => {
+    const edges = () => {
+      bar.classList.toggle("seg-l", bar.scrollLeft > 2);
+      bar.classList.toggle("seg-r", bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 2);
+    };
+    const reveal = () => {
+      const on = bar.querySelector('[aria-pressed="true"], .active');
+      if (on && bar.clientWidth) {
+        const b = on.getBoundingClientRect(), r = bar.getBoundingClientRect();
+        bar.scrollLeft += (b.left + b.width / 2) - (r.left + r.width / 2);
+      }
+      edges();
+    };
+    bar.addEventListener("scroll", edges, { passive:true });
+    new ResizeObserver(reveal).observe(bar);
+    new MutationObserver(list => { if (list.some(m => m.target !== bar)) reveal(); }).observe(bar, { subtree:true, attributes:true, attributeFilter:["aria-pressed", "class"] , childList:true });
+  });
 })();
 </script>
 </body>
