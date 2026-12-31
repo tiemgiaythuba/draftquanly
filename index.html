@@ -2633,8 +2633,22 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       const queryBtn = document.getElementById('adminFloatingQueryBtn');
       if (queryBtn) queryBtn.textContent = 'Tìm';
       updateSearchClearButton(input);
+      placeAdminFloatingSearch();
       window.openSetCard?.(input); input.focus();
     }
+    function placeAdminFloatingSearch() {
+      const dock = document.getElementById('adminNavDock');
+      const box = document.getElementById('adminFloatingSearch');
+      const btn = document.getElementById('quickOrderFab');
+      if (!dock?.classList.contains('search-open') || !box || !btn) return;
+      const d = dock.getBoundingClientRect(), b = btn.getBoundingClientRect();
+      const width = box.offsetWidth;
+      const left = Math.max(8, Math.min(b.left + b.width / 2 - width / 2, document.documentElement.clientWidth - width - 8));
+      box.style.setProperty('left', `${left - d.left}px`, 'important');
+      box.style.setProperty('right', 'auto', 'important');
+      box.style.setProperty('bottom', `${dock.offsetHeight - btn.offsetTop + 10}px`, 'important');
+    }
+    window.addEventListener('resize', placeAdminFloatingSearch);
     function closeAdminFloatingSearch() {
       const dock = document.getElementById('adminNavDock');
       if (!dock?.classList.contains('search-open')) return;
@@ -7652,7 +7666,7 @@ ${auditHtml}
         const dynamicLotRows = (p.lots || []).map(lot => `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--border);font-size:13px;"><span>${escapeHtml(lot.lotName || "Mẻ")}${lot.status === "closed" ? " · đã đóng" : ""}</span><strong>${formatPackingNumber(lot.availableReady ?? lot.readyStock ?? 0)} sẵn · ${formatPackingNumber(lot.availableUnsized ?? lot.unsizedStock ?? 0)} chờ keo</strong></div>`).join("");
         const inventorySummary = `<div class="product-inventory-panel">
           <span class="product-info-heading">${isItem ? "Tồn kho" : "Tồn kho"}</span>
-          ${!isLotTracked ? `<div class="product-stock-row"><span class="product-stock-label">Số lượng</span><strong class="product-stock-value">${formatPackingNumber(p.stock)} ${unitLabel}</strong></div>` : p.lotsV2Active === true ? `<div class="product-stock-row"><span class="product-stock-label">Tổng sẵn bán</span><strong class="product-stock-value">${formatPackingNumber(p.stock)} ${unitLabel}</strong></div><div class="product-stock-row"><span class="product-stock-label">Tổng chờ keo</span><strong class="product-stock-value">${formatPackingNumber(p.unsizedStock)} ${unitLabel}</strong></div><div style="margin-top:6px;">${dynamicLotRows || `<span class="product-stock-note">Chưa có mẻ. Tạo mẻ trong nút Tồn kho.</span>`}</div>` : `<div class="product-lot-table">
+          ${!isLotTracked ? `<div class="product-stock-row"><span class="product-stock-label">Số lượng</span><strong class="product-stock-value">${formatPackingNumber(p.stock)} ${unitLabel}</strong></div>${!isItem && /bao thu|phong bi|envelope/.test(normalizeText(`${p.name} ${p.category}`)) ? `<div class="product-stock-row"><span class="product-stock-label">Chờ gia keo</span><strong class="product-stock-value">${formatPackingNumber(p.unsizedStock || 0)} ${unitLabel}</strong></div>` : ""}` : p.lotsV2Active === true ? `<div class="product-stock-row"><span class="product-stock-label">Tổng sẵn bán</span><strong class="product-stock-value">${formatPackingNumber(p.stock)} ${unitLabel}</strong></div><div class="product-stock-row"><span class="product-stock-label">Tổng chờ keo</span><strong class="product-stock-value">${formatPackingNumber(p.unsizedStock)} ${unitLabel}</strong></div><div style="margin-top:6px;">${dynamicLotRows || `<span class="product-stock-note">Chưa có mẻ. Tạo mẻ trong nút Tồn kho.</span>`}</div>` : `<div class="product-lot-table">
             <span></span><strong class="product-lot-table-head">Tổng</strong><strong class="product-lot-table-head">Mẻ cũ</strong><strong class="product-lot-table-head">Mẻ mới</strong>
             <span>Sẵn hàng</span><strong>${p.stock} ${unitLabel}</strong><strong>${oldReadyFree} ${unitLabel}</strong><strong>${newReadyFree} ${unitLabel}</strong>
             <span>Chờ gia keo</span><strong>${Number(p.unsizedStock||0)} ${unitLabel}</strong><strong>${Number(p.oldUnsizedLotStock||0)} ${unitLabel}</strong><strong>${Number(p.newUnsizedLotStock||0)} ${unitLabel}</strong>
@@ -7743,7 +7757,7 @@ ${auditHtml}
       const unsizedGroup = document.getElementById("unsizedGroup");
       const unsizedInput = document.getElementById("prodUnsizedStock");
       const managedNote = document.getElementById("paperStockManagedNote");
-      const showUnsizedInput = isLotTracked && !isExistingPaper;
+      const showUnsizedInput = !isItem && !isExistingPaper && !/(goi|bo|set)( giay)? viet thu/.test(formSearchable);
       if (stockGroup) stockGroup.style.display = productId ? "none" : "flex";
       if (stockInput) {
         stockInput.required = !productId;
@@ -13000,6 +13014,21 @@ html body :is(.ord-view,.ov-range,.set-view,.scope-switch,#productStatusFilters,
 html body :is(.ord-view,.ov-range,.set-view,.scope-switch,#productStatusFilters,#chatFilterPills)>button{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;margin:0;padding:0 14px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--muted);font:600 13px inherit;font-family:inherit;white-space:nowrap}
 html body :is(.ord-view,.ov-range,.set-view,.scope-switch,#productStatusFilters,#chatFilterPills)>button:is(.active,[aria-pressed="true"]){background:rgba(var(--son-rgb),.16)!important;color:var(--son-d);font-weight:700}
 @media (min-width:720px){html body .ord-panel .scope-switch{margin-left:auto}}
+/* Ô tìm trên header: chỉ còn một khung bo tròn */
+html body .hd-search input#hdSearch{background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .hd-search:focus-within{outline:2px solid rgba(var(--son-rgb),.55);outline-offset:1px}
+/* Tìm nhanh mở ngay trên nút + */
+html body #adminNavDock .admin-floating-search{left:auto;right:max(8px,calc(50% - var(--dw) / 2 - 60px));bottom:66px}
+/* Nút ghi chú trong như dock */
+html body .admin-notes-dock .admin-notes-fab{background:rgba(255,252,247,var(--ga))!important;-webkit-backdrop-filter:blur(var(--gb)) saturate(1.8)!important;backdrop-filter:var(--lq,) blur(var(--gb)) saturate(1.8)!important;border:var(--rim)!important;box-shadow:var(--halo),0 12px 32px rgba(43,36,32,.14)!important}
+/* Form sản phẩm: nhãn, ô nhập, chú thích thẳng hàng kể cả khi nhãn xuống dòng */
+html body .prod-section :is(.grid-2,.grid-3){row-gap:14px;align-items:start}
+html body .prod-section :is(.grid-2,.grid-3)>.form-group:not([style*="none"]){display:grid!important;grid-template-rows:subgrid;grid-row:span 3;row-gap:6px;margin:0;min-width:0}
+html body .prod-section :is(.grid-2,.grid-3)>.form-group>label{align-self:end;margin:0}
+html body .prod-section :is(.grid-2,.grid-3)>.form-group>:is(input,select,.tg-select){align-self:start;width:100%;margin:0}
+/* Ô tìm nhanh: bỏ khung bên trong, chỉ giữ khung ngoài */
+html body #adminNavDock input#adminFloatingSearchInput{background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important}
+html body #adminNavDock .admin-floating-search:focus-within{outline:2px solid rgba(var(--son-rgb),.55);outline-offset:1px}
 </style>
 <script>
 (function(){
