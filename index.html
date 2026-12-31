@@ -1258,41 +1258,10 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           <div class="card-top">
             <strong style="font-size:14px; color:var(--primary);">Đánh giá khách hàng</strong>
             <span id="feedbackAdminCountBadge" class="badge badge-info">0 đã đăng</span>
+            <button type="button" id="newFeedbackBtn" class="btn btn-primary btn-sm" style="margin-left:auto; white-space:nowrap" onclick="openFeedbackModal()">+ Thêm đánh giá</button>
           </div>
           <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Chỉ đăng khi khách đồng ý. Kéo ⋮⋮ để sắp xếp.</p>
-          <form id="feedbackForm" class="feedback-form" onsubmit="saveFeedback(event)" style="display:flex; flex-direction:column; gap:9px; margin-bottom:12px;">
-            <input type="hidden" id="feedbackEditId" />
-            <div class="feedback-field-stack">
-              <div class="form-group"><label for="feedbackOrderSearch">Tìm đơn theo mã hoặc tên khách</label><div class="search-field"><input id="feedbackOrderSearch" class="input" placeholder="VD: DH001 hoặc Minh Anh" oninput="populateFeedbackOrderSelect(); updateSearchClearButton(this)" /><button type="button" class="search-clear-btn" aria-label="Xóa tìm kiếm đơn feedback" onclick="clearSearchInput('feedbackOrderSearch', populateFeedbackOrderSelect)">×</button></div><select id="feedbackOrderSelect" class="select" style="margin-top:6px;" onchange="fillFeedbackFromOrder()"><option value="">— Đơn ngoài web / nhập thủ công —</option></select></div>
-              <input type="hidden" id="feedbackStatusInput" value="draft" />
-            </div>
-            <div class="feedback-field-stack">
-              <div class="form-group"><label for="feedbackCustomerInput">Tên tài khoản / tên hiển thị *</label><input id="feedbackCustomerInput" class="input" required maxlength="120" placeholder="VD: @minhthu" /></div>
-              <div class="form-group"><label for="feedbackPurchaseDateInput">Ngày mua</label><input id="feedbackPurchaseDateInput" class="input" type="date" /><label style="display:flex; align-items:center; gap:6px; margin-top:6px; font-size:13px; color:var(--muted);"><input type="checkbox" id="feedbackHideDateInput" /> Ẩn ngày mua khi đăng</label></div>
-              <div class="form-group"><label for="feedbackPaperInput">Loại giấy / sản phẩm nhập tay</label><input id="feedbackPaperInput" class="input" maxlength="180" placeholder="Dùng cho đơn ngoài web hoặc bổ sung" /></div>
-            </div>
-            <div class="form-group"><label>Chọn sản phẩm cần ghi nhận</label><div id="feedbackProductsPicker" style="display:flex; flex-direction:column; gap:6px; padding:9px; border:1px solid var(--border); border-radius:10px; background:var(--surface);"><span style="font-size:13px; color:var(--muted);">Chọn một đơn để xem sản phẩm.</span></div></div>
-            <div class="form-group"><label for="feedbackContentInput">Nội dung đánh giá *</label><textarea id="feedbackContentInput" class="textarea" required maxlength="1000" rows="4" placeholder="Nhập nội dung đánh giá..."></textarea></div>
-            <div class="form-group">
-              <label>Ảnh đánh giá (không bắt buộc)</label>
-              <input type="hidden" id="feedbackImageInput" />
-              <input type="hidden" id="feedbackImageUrlsInput" value="[]" />
-              <input type="file" id="feedbackImageFile" accept="image/*" multiple style="display:none;" onchange="handleFeedbackImageUpload(event)" />
-              <div style="display:flex; gap:7px; flex-wrap:wrap;">
-                <button type="button" id="feedbackImagePickBtn" class="btn btn-soft btn-sm" onclick="document.getElementById('feedbackImageFile').click()">Chọn ảnh từ thiết bị</button>
-                <button type="button" id="feedbackImageClearBtn" class="btn btn-danger btn-sm" style="display:none;" onclick="clearFeedbackImage()">Xóa ảnh đã chọn</button>
-              </div>
-              <span id="feedbackImageCount" style="font-size:13px; color:var(--muted);">Chưa chọn ảnh (tối đa 8 ảnh).</span>
-              <div id="feedbackImagePreviewList" class="feedback-image-preview-list" aria-label="Ảnh đánh giá đã chọn"></div>
-              <span id="feedbackImageStatus" style="font-size:13px; color:var(--accent);"></span>
-              <span style="font-size:13px; color:var(--muted);">Tối đa 8 MB/ảnh.</span>
-            </div>
-            <div style="display:flex; flex-direction:column; gap:4px;">
-              <label style="display:flex; align-items:center; gap:7px; font-size:13px; color:var(--muted);"><input type="checkbox" id="feedbackConsentInput" /> Khách đồng ý đăng đánh giá</label>
-              <span class="feedback-consent-hint">Chưa đồng ý thì lưu nháp.</span>
-            </div>
-            <div style="display:flex; gap:7px; flex-wrap:wrap;"><button type="submit" id="saveFeedbackBtn" class="btn btn-primary btn-sm">Lưu đánh giá</button><button type="button" id="cancelFeedbackBtn" class="btn btn-soft btn-sm" onclick="resetFeedbackForm()" style="display:none;">Hủy</button></div>
-          </form>
+          
           <div id="feedbackAdminList"></div>
         </div>
 
@@ -2003,6 +1972,48 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
   </div>
 
   <!-- MODAL: THÊM / SỬA HỎI - ĐÁP -->
+  <div class="modal-backdrop" id="feedbackModal" onclick="if(event.target===this) closeFeedbackModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <strong id="feedbackModalTitle" style="font-family:'Lora', serif; font-size:16px; color:var(--primary);">Thêm đánh giá</strong>
+        <button type="button" class="btn btn-soft btn-sm" onclick="closeFeedbackModal()">Đóng</button>
+      </div>
+      <form id="feedbackForm" class="feedback-form" onsubmit="saveFeedback(event)" style="display:flex; flex-direction:column; gap:9px; ">
+            <input type="hidden" id="feedbackEditId" />
+            <div class="feedback-field-stack">
+              <div class="form-group"><label for="feedbackOrderSearch">Tìm đơn theo mã hoặc tên khách</label><div class="search-field"><input id="feedbackOrderSearch" class="input" placeholder="VD: DH001 hoặc Minh Anh" oninput="populateFeedbackOrderSelect(); updateSearchClearButton(this)" /><button type="button" class="search-clear-btn" aria-label="Xóa tìm kiếm đơn feedback" onclick="clearSearchInput('feedbackOrderSearch', populateFeedbackOrderSelect)">×</button></div><select id="feedbackOrderSelect" class="select" style="margin-top:6px;" onchange="fillFeedbackFromOrder()"><option value="">— Đơn ngoài web / nhập thủ công —</option></select></div>
+              <input type="hidden" id="feedbackStatusInput" value="draft" />
+            </div>
+            <div class="feedback-field-stack">
+              <div class="form-group"><label for="feedbackCustomerInput">Tên tài khoản / tên hiển thị *</label><input id="feedbackCustomerInput" class="input" required maxlength="120" placeholder="VD: @minhthu" /></div>
+              <div class="form-group"><label for="feedbackPurchaseDateInput">Ngày mua</label><input id="feedbackPurchaseDateInput" class="input" type="date" /><label style="display:flex; align-items:center; gap:6px; margin-top:6px; font-size:13px; color:var(--muted);"><input type="checkbox" id="feedbackHideDateInput" /> Ẩn ngày mua khi đăng</label></div>
+              <div class="form-group"><label for="feedbackPaperInput">Loại giấy / sản phẩm nhập tay</label><input id="feedbackPaperInput" class="input" maxlength="180" placeholder="Dùng cho đơn ngoài web hoặc bổ sung" /></div>
+            </div>
+            <div class="form-group"><label>Chọn sản phẩm cần ghi nhận</label><div id="feedbackProductsPicker" style="display:flex; flex-direction:column; gap:6px; padding:9px; border:1px solid var(--border); border-radius:10px; background:var(--surface);"><span style="font-size:13px; color:var(--muted);">Chọn một đơn để xem sản phẩm.</span></div></div>
+            <div class="form-group"><label for="feedbackContentInput">Nội dung đánh giá *</label><textarea id="feedbackContentInput" class="textarea" required maxlength="1000" rows="4" placeholder="Nhập nội dung đánh giá..."></textarea></div>
+            <div class="form-group">
+              <label>Ảnh đánh giá (không bắt buộc)</label>
+              <input type="hidden" id="feedbackImageInput" />
+              <input type="hidden" id="feedbackImageUrlsInput" value="[]" />
+              <input type="file" id="feedbackImageFile" accept="image/*" multiple style="display:none;" onchange="handleFeedbackImageUpload(event)" />
+              <div style="display:flex; gap:7px; flex-wrap:wrap;">
+                <button type="button" id="feedbackImagePickBtn" class="btn btn-soft btn-sm" onclick="document.getElementById('feedbackImageFile').click()">Chọn ảnh từ thiết bị</button>
+                <button type="button" id="feedbackImageClearBtn" class="btn btn-danger btn-sm" style="display:none;" onclick="clearFeedbackImage()">Xóa ảnh đã chọn</button>
+              </div>
+              <span id="feedbackImageCount" style="font-size:13px; color:var(--muted);">Chưa chọn ảnh (tối đa 8 ảnh).</span>
+              <div id="feedbackImagePreviewList" class="feedback-image-preview-list" aria-label="Ảnh đánh giá đã chọn"></div>
+              <span id="feedbackImageStatus" style="font-size:13px; color:var(--accent);"></span>
+              <span style="font-size:13px; color:var(--muted);">Tối đa 8 MB/ảnh.</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:4px;">
+              <label style="display:flex; align-items:center; gap:7px; font-size:13px; color:var(--muted);"><input type="checkbox" id="feedbackConsentInput" /> Khách đồng ý đăng đánh giá</label>
+              <span class="feedback-consent-hint">Chưa đồng ý thì lưu nháp.</span>
+            </div>
+            <div style="display:flex; gap:7px; flex-wrap:wrap;"><button type="submit" id="saveFeedbackBtn" class="btn btn-primary btn-sm">Lưu đánh giá</button><button type="button" id="cancelFeedbackBtn" class="btn btn-soft btn-sm" onclick="resetFeedbackForm(); closeFeedbackModal()" style="display:none;">Hủy</button></div>
+          </form>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="faqModal" onclick="if(event.target===this) closeFaqModal()">
     <div class="modal-card">
       <div class="modal-header">
@@ -2219,8 +2230,8 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
 
         <div id="qoTotalsSummary" style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px; font-size:13px;"></div>
 
-        <button type="button" class="btn btn-soft" onclick="saveOrderDraft()">Lưu nháp</button>
         <button type="submit" class="btn btn-primary" id="saveQuickOrderBtn">Lưu &amp; Tạo đơn</button>
+        <small class="ov-note" style="text-align:center">Bấm giữ nút để lưu đơn nháp</small>
       </form>
 
       <div id="quickOrderResultBox" style="display:none; flex-direction:column; gap:10px; padding-top:4px;"></div>
@@ -4079,9 +4090,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     function handleAdminQuickAdd() {
       const action = document.getElementById("quickOrderFab")?.dataset.action;
       if (action === "resetFeedbackForm") {
-        resetFeedbackForm();
-        document.getElementById("feedbackCustomerInput")?.focus();
-        document.getElementById("fbView")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        openFeedbackModal();
         return;
       }
       if (typeof window[action] === "function") window[action]();
@@ -8789,6 +8798,19 @@ ${auditHtml}
       renderFeedbackProductPicker();
     }
 
+    function showFeedbackModal(title) {
+      const modal = document.getElementById("feedbackModal");
+      document.getElementById("feedbackModalTitle").textContent = title;
+      initCustomSelects(modal);
+      modal.classList.add("open");
+    }
+    function openFeedbackModal() {
+      resetFeedbackForm();
+      populateFeedbackOrderSelect();
+      showFeedbackModal("Thêm đánh giá");
+    }
+    function closeFeedbackModal() { document.getElementById("feedbackModal").classList.remove("open"); }
+
     function editFeedback(id) {
       const item = allFeedbacks.find(feedback => String(feedback.id) === String(id));
       if (!item) return;
@@ -8809,7 +8831,7 @@ ${auditHtml}
       document.getElementById("feedbackConsentInput").checked = Boolean(item.consent);
       renderFeedbackProductPicker(item.productIds || (item.products || []).map(product => product.productId || product.id || product.name));
       document.getElementById("cancelFeedbackBtn").style.display = "inline-flex";
-      document.getElementById("feedbackForm").scrollIntoView({ behavior: "smooth", block: "center" });
+      showFeedbackModal("Sửa đánh giá");
     }
 
     async function persistFeedbacks(successMessage) {
@@ -8883,6 +8905,7 @@ ${auditHtml}
         else allFeedbacks.unshift(item);
         await persistFeedbacks(existing ? "Đã cập nhật đánh giá" : "Đã tạo đánh giá");
         resetFeedbackForm();
+        closeFeedbackModal();
       } catch (err) {
         allFeedbacks = previousFeedbacks;
         renderFeedbackAdminList();
@@ -8891,7 +8914,7 @@ ${auditHtml}
         feedbackSaveBusy = false;
         btn.removeAttribute("aria-busy");
         btn.disabled = false;
-        btn.textContent = "Lưu feedback";
+        btn.textContent = "Lưu đánh giá";
       }
     }
 
@@ -12501,8 +12524,7 @@ body:not(.authed) .authed-only, body:not(.authed) .hd-name { display:none !impor
 function orderItemsBrief(o) {
   let items = [];
   try { items = JSON.parse(o.itemsJson || "[]"); } catch (e) {}
-  const boxes = items.slice(0, 2).map(it => `<i>${escapeHtml(String(it.name || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase())}</i>`).join("");
-  return boxes + `<span>${items.length} mục</span>`;
+  return `<span>${items.length} sản phẩm</span>`;
 }
 (() => {
   const $ = id => document.getElementById(id);
@@ -12589,7 +12611,7 @@ async function deleteOrderDraft(id) {
   renderDrafts();
 }
 function renderDrafts() {
-  document.getElementById("ordDraftView").innerHTML = `<p class="ov-note" style="margin-bottom:8px">Đơn nháp chỉ lưu trên trình duyệt này, chưa trừ kho.</p><button type="button" class="btn btn-primary" style="margin-bottom:10px" onclick="resetQuickOrderDraft(); openQuickOrderModal()">+ Thêm đơn nháp</button>` + (readDrafts().map(d => `<div class="draft-row"><div><strong>${escapeHtml(d.fields.qoCustName || "Chưa có tên khách")}</strong><small>${(d.items || []).length} mục · lưu ${formatVnDateDisplay(d.savedAt)}</small></div><button type="button" class="btn btn-primary btn-sm" onclick="openOrderDraft('${escapeAttrJs(d.id)}')">Tiếp tục</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteOrderDraft('${escapeAttrJs(d.id)}')">Xóa</button></div>`).join("") || "<p>Chưa có đơn nháp. Khi tạo đơn, bấm “Lưu nháp” để làm tiếp sau.</p>");
+  document.getElementById("ordDraftView").innerHTML = `<p class="ov-note" style="margin-bottom:8px">Đơn nháp chỉ lưu trên trình duyệt này, chưa trừ kho.</p>` + (readDrafts().map(d => `<div class="draft-row"><div><strong>${escapeHtml(d.fields.qoCustName || "Chưa có tên khách")}</strong><small>${(d.items || []).length} mục · lưu ${formatVnDateDisplay(d.savedAt)}</small></div><button type="button" class="btn btn-primary btn-sm" onclick="openOrderDraft('${escapeAttrJs(d.id)}')">Tiếp tục</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteOrderDraft('${escapeAttrJs(d.id)}')">Xóa</button></div>`).join("") || "<p>Chưa có đơn nháp. Trong form tạo đơn, bấm giữ nút “Lưu &amp; Tạo đơn” để lưu nháp.</p>");
 }
 window.onQuickOrderCreated = () => {
   if (!currentDraftId) return;
@@ -12657,6 +12679,34 @@ html body .seg-l.seg-r { -webkit-mask-image:linear-gradient(90deg,transparent,#0
     new ResizeObserver(reveal).observe(bar);
     new MutationObserver(list => { if (list.some(m => m.target !== bar)) reveal(); }).observe(bar, { subtree:true, attributes:true, attributeFilter:["aria-pressed", "class"] , childList:true });
   });
+})();
+</script>
+<style>
+body.is-staff #newFeedbackBtn, body.is-staff #feedbackModal { display:none !important; }
+#saveQuickOrderBtn { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation; }
+#saveQuickOrderBtn.holding { box-shadow:inset 0 0 0 100px rgba(0,0,0,.18); transition:box-shadow .6s linear; }
+</style>
+<script>
+(() => {
+  const btn = document.getElementById("saveQuickOrderBtn");
+  let timer = 0, held = false, x = 0, y = 0;
+  const cancel = () => { clearTimeout(timer); btn.classList.remove("holding"); };
+  btn.addEventListener("pointerdown", e => {
+    if (e.button || btn.disabled) return;
+    held = false; x = e.clientX; y = e.clientY;
+    cancel();
+    btn.classList.add("holding");
+    timer = setTimeout(() => { held = true; btn.classList.remove("holding"); saveOrderDraft(); }, 600);
+  });
+  btn.addEventListener("pointermove", e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) cancel(); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(type => btn.addEventListener(type, cancel));
+  btn.addEventListener("contextmenu", e => e.preventDefault());
+  // Đã lưu nháp thì lượt thả tay không được tạo đơn
+  document.addEventListener("click", e => {
+    if (!held) return;
+    held = false;
+    if (btn.contains(e.target)) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
 })();
 </script>
 </body>
