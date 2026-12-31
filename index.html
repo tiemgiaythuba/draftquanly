@@ -1130,16 +1130,19 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         
         <div class="card ov-card" id="ovMix"></div>
         
-        <div class="card ov-card"><strong>Công cụ khác</strong><div class="ov-short"><button type="button" class="btn btn-soft" onclick="switchTab('faqs')">Hỏi đáp</button><button type="button" class="btn btn-soft" onclick="switchTab('feedback')">Đánh giá</button><button type="button" class="btn btn-soft" onclick="openTool('wait')">Khách chờ hàng</button><button type="button" class="btn btn-soft" onclick="openTool('cust')">Hồ sơ khách</button></div></div>
+        <div class="card ov-card"><strong>Công cụ khác</strong><div class="ov-short"><button type="button" class="btn btn-soft" onclick="switchTab('faqs')">Hỏi đáp</button><button type="button" class="btn btn-soft" onclick="switchTab('feedback')">Đánh giá</button></div></div>
       </section>
 
       <!-- TAB 1: ĐƠN HÀNG -->
       <section id="tabOrders">
         <div class="ov-range ord-view" role="group" aria-label="Chế độ xem đơn hàng">
-          <button type="button" data-view="list" aria-pressed="true" onclick="setOrderView('list')">Danh sách đơn</button>
+          <button type="button" data-view="list" aria-pressed="true" onclick="setOrderView('list')">Đơn</button>
           <button type="button" data-view="pack" aria-pressed="false" onclick="setOrderView('pack')">Đóng gói <span id="packCount"></span></button>
+          <button type="button" data-view="wait" aria-pressed="false" onclick="setOrderView('wait')">Chờ hàng</button>
+          <button type="button" data-view="cust" aria-pressed="false" onclick="setOrderView('cust')">Khách</button>
         </div>
         <div id="ordPackView" hidden><p class="ov-note">Chọn đơn để gom hàng. Không tự trừ kho.</p><div id="packingWorkspace" aria-live="polite"></div></div>
+        <div id="ordToolView" hidden></div>
         <div id="ordListView">
         <section id="adminActionCard" class="admin-action-card" aria-labelledby="adminActionTitle">
           <div class="admin-action-head"><strong id="adminActionTitle" style="font-size:14px;color:var(--primary);">Danh sách cần xử lý</strong><span id="adminActionTotal" class="badge badge-info">0 việc</span></div>
@@ -4032,7 +4035,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     function updateAdminQuickAction(tab) {
       const btn = document.getElementById("quickOrderFab");
       if (!btn) return;
-      const action = ADMIN_QUICK_ACTIONS[tab === "overview" ? "orders" : tab];
+      const action = ADMIN_QUICK_ACTIONS[tab];
       btn.hidden = !action;
       if (!action) return;
       btn.dataset.action = action.run;
@@ -4083,7 +4086,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         document.getElementById("tab" + cap).style.display = t === tab ? "block" : "none";
       });
       document.body.classList.remove("dock-hidden");
-      document.body.classList.toggle("dock-plus", tab === "orders");
+      document.body.classList.toggle("dock-plus", !!ADMIN_QUICK_ACTIONS[tab]);
       closeOrderDetail();
       closeAdminNav();
       window.scrollTo({ top: 0, left: 0, behavior: "auto" });
@@ -5840,7 +5843,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
 
       const statuses = ["Chờ xác nhận", "Đã xác nhận", "Đang giao", "Hoàn thành", "Đã hủy"];
 
-      const odScroll = box.querySelector(".order-card.open .od-body")?.scrollTop || 0;
+      const odScroll = box.querySelector(".card.open .od-body")?.scrollTop || 0;
       if (!list.some(o => String(o.orderId) === openOrderId)) openOrderId = "";
       document.body.classList.toggle("od-open", !!openOrderId);
       if (openOrderId) expandedOrderDetailIds.add(openOrderId);
@@ -6042,7 +6045,7 @@ ${auditHtml}
       }).join("");
 
       initCustomSelects(box);
-      const odPanel = box.querySelector(".order-card.open .od-body");
+      const odPanel = box.querySelector(".card.open .od-body");
       if (odPanel) odPanel.scrollTop = odScroll;
     }
 
@@ -7552,6 +7555,9 @@ ${auditHtml}
         return;
       }
 
+      const pdScroll = box.querySelector(".admin-product-card.open .od-body")?.scrollTop || 0;
+      if (openProductId && !list.some(p => String(p.id) === openProductId)) closeOrderDetail();
+      requestAnimationFrame(() => { const panel = box.querySelector(".admin-product-card.open .od-body"); if (panel) panel.scrollTop = pdScroll; });
       box.innerHTML = list.map(p => {
         const isItem = p.productType === "item";
         const isLotTracked = p.lotTracked === true;
@@ -7591,7 +7597,16 @@ ${auditHtml}
         ].filter(Boolean).join("");
 
         return `
-          <div id="product-card-${encodeURIComponent(String(p.id))}" class="card admin-product-card" style="${!p.visible ? 'opacity:0.78;' : ''}">
+          <div id="product-card-${encodeURIComponent(String(p.id))}" class="card admin-product-card ${openProductId === String(p.id) ? "open" : ""}" data-product-id="${escapeHtml(p.id)}">
+            <button type="button" class="od-row" aria-haspopup="dialog" onclick="openProductDetail('${safeId}')">
+              ${imgs[0] ? `<img class="od-ava" src="${escapeHtml(imgs[0])}" alt="" loading="lazy">` : `<span class="od-ava" aria-hidden="true">${escapeHtml(String(p.name || "?").charAt(0))}</span>`}
+              <span class="od-who"><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(p.category)}</small></span>
+              <span class="od-tags"><span class="badge ${p.visible ? (p.stock > 0 ? 'badge-ok' : 'badge-warn') : 'badge-hidden'}">${!p.visible ? "Đang ẩn" : (p.stock > 0 ? "Đang bán" : "Đặt làm 1–3 tuần")}</span></span>
+              <b class="od-total">${formatPackingNumber(p.stock)} ${unitLabel}</b>
+            </button>
+            <div class="od-backdrop" onclick="closeOrderDetail()"></div>
+            <div class="od-body" role="dialog" aria-modal="true" aria-label="Chi tiết ${escapeHtml(p.name)}">
+            <button type="button" class="od-close" aria-label="Đóng chi tiết sản phẩm" onclick="closeOrderDetail()">✕</button>
             <div class="card-top">
               <div style="display:flex; gap:8px; align-items:flex-start; flex:1; min-width:0;">
                 ${imgs[0] ? `<img src="${escapeHtml(imgs[0])}" width="54" height="54" loading="lazy" style="width:54px; height:54px; border-radius:10px; object-fit:cover; border:1px solid var(--border); flex-shrink:0;" onerror="this.style.display='none'" />` : ""}
@@ -7620,7 +7635,7 @@ ${auditHtml}
               <button type="button" class="tool-icon ico ico-edit" aria-label="Sửa sản phẩm" title="Sửa sản phẩm" onclick="openProductModal('${safeId}')"></button>
               <button type="button" class="tool-icon ico ico-del danger btn-danger" aria-label="Xóa mẫu" title="Xóa mẫu" onclick="deleteProductWithConfirm('${safeId}', this)"></button>
             </div>
-          </div>
+          </div></div>
         `;
       }).join("");
     }
@@ -12132,7 +12147,7 @@ body.dock-plus .dock-btn { font-size:10px; }
 body.dock-plus #adminNavDock .quick-order-fab { right:auto; left:calc(50% + min(220px, 50% - 45px) - 24px); bottom:3px; animation:odPlus .35s ease; }
 @keyframes odPlus { from { opacity:0; transform:translateX(24px) scale(.6); } }
 html #ordersList { display:flex; flex-direction:column; gap:6px; }
-html #ordersList .order-card { position:static !important; z-index:auto !important; padding:0 !important; margin:0; background:none !important; border:0 !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; transform:none !important; }
+html :is(#ordersList .order-card, #productsList .admin-product-card) { position:static !important; z-index:auto !important; padding:0 !important; margin:0; background:none !important; border:0 !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; transform:none !important; }
 .od-row { display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"ava who total" "ava tags tags"; gap:4px 10px; align-items:center; width:100%; padding:11px 12px; border:1px solid #fff; border-radius:16px; background:rgba(255,255,255,.62); font:inherit; color:var(--text); text-align:left; cursor:pointer; }
 .od-ava { grid-area:ava; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:700; color:var(--son); background:rgba(var(--son-rgb),.12); }
 .od-who { grid-area:who; display:flex; flex-direction:column; min-width:0; }
@@ -12143,15 +12158,25 @@ html #ordersList .order-card { position:static !important; z-index:auto !importa
 .od-total { grid-area:total; align-self:start; font-size:14px; white-space:nowrap; }
 @media (min-width:720px) { .od-row { grid-template-columns:auto minmax(0,1fr) 250px 120px; grid-template-areas:"ava who tags total"; } .od-total { align-self:center; text-align:right; } }
 .od-body, .od-backdrop { display:none; }
-.order-card.open .od-backdrop { display:block; position:fixed; inset:0; z-index:50; background:rgba(46,41,35,.35); }
-.order-card.open .od-body { display:block; position:fixed; z-index:51; left:0; right:0; bottom:0; max-height:90vh; max-height:90dvh; overflow-y:auto; overscroll-behavior:contain; padding:16px 16px calc(24px + env(safe-area-inset-bottom)); border-radius:24px 24px 0 0; background:var(--tone, #F8F4EE); box-shadow:0 -10px 40px rgba(46,41,35,.25); }
-@media (min-width:720px) { .order-card.open .od-body { left:auto; top:12px; right:12px; bottom:12px; width:440px; max-height:none; border-radius:22px; } }
+.card.open .od-backdrop { display:block; position:fixed; inset:0; z-index:50; background:rgba(46,41,35,.35); }
+.card.open .od-body { display:block; position:fixed; z-index:51; left:0; right:0; bottom:0; max-height:90vh; max-height:90dvh; overflow-y:auto; overscroll-behavior:contain; padding:16px 16px calc(24px + env(safe-area-inset-bottom)); border-radius:24px 24px 0 0; background:var(--tone, #F8F4EE); box-shadow:0 -10px 40px rgba(46,41,35,.25); }
+@media (min-width:720px) { .card.open .od-body { left:auto; top:12px; right:12px; bottom:12px; width:440px; max-height:none; border-radius:22px; } }
 .od-close { float:right; width:36px; height:36px; margin:0 0 8px 8px; border:0; border-radius:50%; background:rgba(var(--son-rgb),.1); color:var(--text); font-size:15px; cursor:pointer; }
 body.od-open { overflow:hidden; }
 @media (prefers-reduced-motion:reduce) { #adminNavDock .admin-dock { transition:none; } body.dock-plus #adminNavDock .quick-order-fab { animation:none; } }
 </style>
 <script>
-var openOrderId = "";
+var openOrderId = "", openProductId = "";
+function openProductDetail(id) {
+  closeOrderDetail();
+  const card = [...document.querySelectorAll("#productsList .admin-product-card")].find(el => el.dataset.productId === String(id));
+  if (!card) return;
+  openProductId = String(id);
+  card.classList.add("open");
+  document.body.classList.add("od-open");
+  card.querySelector(".od-body").scrollTop = 0;
+  card.querySelector(".od-close").focus({ preventScroll:true });
+}
 function openOrderDetail(id) {
   closeOrderDetail();
   const card = [...document.querySelectorAll("#ordersList .order-card")].find(el => el.dataset.orderId === String(id));
@@ -12166,10 +12191,11 @@ function openOrderDetail(id) {
 }
 function closeOrderDetail() {
   openOrderId = "";
-  document.querySelectorAll("#ordersList .order-card.open").forEach(c => c.classList.remove("open"));
+  openProductId = "";
+  document.querySelectorAll("#ordersList .order-card.open, #productsList .admin-product-card.open").forEach(c => c.classList.remove("open"));
   document.body.classList.remove("od-open");
 }
-addEventListener("keydown", e => { if (e.key === "Escape" && openOrderId && !document.querySelector(".modal-backdrop.open")) closeOrderDetail(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && (openOrderId || openProductId) && !document.querySelector(".modal-backdrop.open")) closeOrderDetail(); });
 </script>
 <style>
 .ord-view { max-width:420px; }
@@ -12196,11 +12222,17 @@ html #ordersList .od-body .order-controls-wrap :is(.tg-select-menu,.order-more-m
 </style>
 <script>
 function setOrderView(view) {
-  const pack = view === "pack";
-  document.getElementById("ordPackView").hidden = !pack;
-  document.getElementById("ordListView").hidden = pack;
+  document.getElementById("ordPackView").hidden = view !== "pack";
+  document.getElementById("ordListView").hidden = view !== "list";
+  const tools = document.getElementById("ordToolView");
+  tools.hidden = view !== "wait" && view !== "cust";
   document.querySelectorAll(".ord-view button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
-  if (pack) renderPackingTab(); else if (allOrders.length) renderOrders();
+  if (view === "pack") renderPackingTab();
+  else if (view === "list") { if (allOrders.length) renderOrders(); }
+  else {
+    tools.appendChild(document.getElementById("toolBody"));
+    ({ wait: renderWaitTool, cust: renderCustTool })[view]();
+  }
 }
 function packOrder(id) {
   const order = allOrders.find(o => String(o.orderId) === String(id));
@@ -12234,6 +12266,35 @@ renderPackingTab = function () {
   const n = allOrders.filter(o => o.packingStatus === "picking" || (o.status === "Đã xác nhận" && !String(o.packingSessionId || "").trim())).length;
   document.getElementById("packCount").textContent = n ? `(${n})` : "";
 };
+</script>
+<style>
+.dock-btn span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.dock-btn svg { width:24px; height:24px; }
+html body { --dw:min(340px, calc(100vw - 136px)); --dc:calc(50% + 30px); }
+html body.dock-plus { --dc:50%; }
+html body #adminNavDock .admin-dock { left:var(--dc); width:var(--dw); }
+html body #adminNavDock .quick-order-fab { left:calc(50% + var(--dw) / 2 + 8px); right:auto; bottom:6px; width:52px; height:52px; transition:transform .3s ease, visibility .3s; }
+html body .admin-notes-dock { left:calc(var(--dc) - var(--dw) / 2 - 60px); right:auto; bottom:calc(18px + env(safe-area-inset-bottom)); width:52px; height:52px; transition:left .35s ease, transform .3s ease, visibility .3s; }
+html body .admin-notes-fab { width:52px; height:52px; }
+html body.dock-hidden #adminNavDock .quick-order-fab, html body.dock-hidden .admin-notes-dock:not(.open) { transform:translateY(120px); visibility:hidden; }
+.ord-view button { padding:0 4px; }
+@media (min-width:720px) {
+  html body .container { max-width:none; padding-inline:28px; }
+  #tabOverview[style*="block"] { display:grid !important; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0 14px; align-items:start; }
+  #tabOverview > .ov-range, #tabOverview > .ov-kpis { grid-column:1 / -1; }
+  #productsList { display:grid; grid-template-columns:repeat(auto-fill, minmax(340px,1fr)); gap:8px; }
+  #productsList .od-row { grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"ava who total" "ava tags tags"; }
+  #tabSettings { columns:420px; column-gap:14px; }
+  #tabSettings > * { break-inside:avoid; }
+}
+html #productsList .admin-product-card { opacity:1 !important; }
+img.od-ava { object-fit:cover; border-radius:12px; }
+</style>
+<script>
+// Các lối mở cũ tới "Khách chờ hàng" / "Hồ sơ khách" giờ đi vào tab Đơn hàng
+window.openTool = kind => { switchTab("orders"); setOrderView(kind); };
+const baseGoToProduct = goToInventoryProduct;
+goToInventoryProduct = id => { baseGoToProduct(id); setTimeout(() => openProductDetail(id), 150); };
 </script>
 </body>
 </html>
