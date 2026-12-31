@@ -12106,14 +12106,23 @@ body.dock-hidden .admin-notes-dock { bottom:calc(16px + env(safe-area-inset-bott
 .ov-card { padding:14px; margin-bottom:10px; font-size:13px; }
 .ov-up { color:#3F7A4A; font-weight:600; }
 .ov-down { color:var(--danger); font-weight:600; }
-#ovChart svg { display:block; width:100%; height:auto; touch-action:pan-y; }
+#ovChart svg { display:block; touch-action:pan-y; }
+.ov-plot { width:100%; min-width:0; overflow:hidden; }
+.ov-plot text { font-size:11px; fill:var(--muted); font-variant-numeric:tabular-nums; }
+.ov-grid { stroke:currentColor; opacity:.1; fill:none; }
+.ov-now { fill:var(--son); } .ov-old { fill:currentColor; opacity:.2; }
+.ov-hi { fill:var(--son); opacity:.09; }
+.ov-legend { display:flex; gap:14px; justify-content:flex-end; margin:4px 0 8px; font-size:12px; color:var(--muted); }
+.ov-legend i { display:inline-block; width:9px; height:9px; margin-right:5px; border-radius:3px; background:var(--son); }
+.ov-legend i.old { background:currentColor; opacity:.25; }
+#ovRead { margin-top:8px; font-weight:600; }
 .ov-row { display:flex; justify-content:space-between; gap:8px; margin-top:8px; }
 .ov-short { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
 @media (prefers-reduced-motion:reduce) { .admin-dock, .admin-notes-dock, #adminNavDock .quick-order-fab { transition:none; } }
 </style>
 <script>
 // Tổng quan: doanh thu = đơn bán đã "Hoàn thành", tính theo ngày tạo đơn (giống thẻ "Tháng hiện tại").
-let ovDays = 30;
+let ovDays = 30, ovResize;
 function renderOverview() {
   const DAY = 86400000, dayOf = ms => Math.floor((ms + 7 * 3600000) / DAY), today = dayOf(Date.now());
   const rows = allOrders.filter(o => !isConsignmentOrder(o)).map(o => ({ o, d: dayOf(parseVnDateMs(getOrderRevenueRecordedAt(o))) }));
@@ -12152,22 +12161,43 @@ function renderOverview() {
   const date = d => { const t = new Date(d * DAY); return `${t.getUTCDate()}/${t.getUTCMonth() + 1}`; };
   const read = i => `${step > 1 ? "Tuần đến " : ""}${date(now[i].end)}: ${fmtVND(now[i].v)} (kỳ trước ${fmtVND(old[i].v)})`;
   const box = document.getElementById("ovChart");
-  box.innerHTML = `<div class="ov-note">Cao nhất trên trục: ${fmtVND(max)}</div>
-    <svg viewBox="0 0 360 150" role="img" aria-label="Doanh thu ${ovDays} ngày so với kỳ trước">
-      <path d="M8 12H352M8 71H352M8 130H352" stroke="currentColor" opacity=".12"/>
-      <polygon points="8,130 ${line(now)} 352,130" fill="var(--son)" opacity=".12"/>
-      <polyline points="${line(old)}" fill="none" stroke="currentColor" opacity=".35" stroke-width="1.5" stroke-dasharray="4 4"/>
-      <polyline points="${line(now)}" fill="none" stroke="var(--son)" stroke-width="2.5" stroke-linejoin="round"/>
-      <circle id="ovDot" r="4" cx="${X(n - 1)}" cy="${Y(now[n - 1].v)}" fill="var(--son)"/>
-      <text x="8" y="146" font-size="10" fill="currentColor">${date(now[0].end)}</text><text x="352" y="146" font-size="10" fill="currentColor" text-anchor="end">${date(today)}</text>
-    </svg><div id="ovRead">${read(n - 1)}</div><div class="ov-note">Nét liền: kỳ này. Nét đứt: kỳ trước. Chạm vào biểu đồ để xem từng mốc.</div>`;
-  const svg = box.querySelector("svg");
-  svg.onpointermove = svg.onpointerdown = e => {
-    const r = svg.getBoundingClientRect();
-    const i = Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) * 360 / r.width - 8) * (n - 1) / 344)));
-    document.getElementById("ovRead").textContent = read(i);
-    const dot = document.getElementById("ovDot"); dot.setAttribute("cx", X(i)); dot.setAttribute("cy", Y(now[i].v));
+  box.innerHTML = `<div class="ov-legend"><span><i></i>Kỳ này</span><span><i class="old"></i>Kỳ trước</span></div>
+    <div class="ov-plot"></div><div id="ovRead" aria-live="polite">${read(n - 1)}</div>`;
+  const plot = box.querySelector(".ov-plot");
+  // Mốc trục tròn số, chia 4 khoảng
+  const raw = max / 4, mag = 10 ** Math.floor(Math.log10(raw)), tick = [1, 2, 2.5, 5, 10].find(k => k * mag >= raw) * mag, top = tick * 4;
+  const short = v => v >= 1e6 ? `${String(+(v / 1e6).toFixed(2)).replace(".", ",")}tr` : v >= 1e3 ? `${+(v / 1e3).toFixed(1)}k` : Math.round(v);
+  let sel = n - 1;
+  const draw = () => {
+    const W = Math.round(plot.clientWidth);
+    if (!W) return;
+    const H = W < 500 ? 190 : 250, L = 44, B = H - 24, slot = (W - L) / n;
+    const bw = Math.max(2, Math.min(14, slot * .34)), Y = v => B - v * (B - 10) / top;
+    const bar = (x, v, cls) => {
+      if (!v) return "";
+      const y = Math.min(Y(v), B - 2), r = Math.min(4, bw / 2, B - y);
+      return `<path class="${cls}" d="M${x} ${B}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + bw - r}Q${x + bw} ${y} ${x + bw} ${y + r}V${B}Z"/>`;
+    };
+    const every = Math.max(1, Math.ceil(n / Math.floor((W - L) / 56)));
+    let out = [0, 1, 2, 3, 4].map(k => `<path class="ov-grid" d="M${L} ${Y(k * tick)}H${W}"/><text x="${L - 8}" y="${Y(k * tick) + 4}" text-anchor="end">${short(k * tick)}</text>`).join("");
+    out += `<rect class="ov-hi" y="4" width="${slot}" height="${B - 4}" rx="6" x="${L + sel * slot}"/>`;
+    now.forEach((x, i) => {
+      const c = L + (i + .5) * slot;
+      out += bar(c - bw - .5, old[i].v, "ov-old") + bar(c + .5, x.v, "ov-now");
+      if ((n - 1 - i) % every === 0) out += `<text x="${Math.min(c, W - 16)}" y="${H - 6}" text-anchor="middle">${date(x.end)}</text>`;
+    });
+    plot.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Doanh thu ${ovDays} ngày so với kỳ trước">${out}</svg>`;
+    plot.firstChild.onpointermove = plot.firstChild.onpointerdown = e => {
+      const r = e.currentTarget.getBoundingClientRect();
+      sel = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left - L) / slot)));
+      document.getElementById("ovRead").textContent = read(sel);
+      plot.querySelector(".ov-hi").setAttribute("x", L + sel * slot);
+    };
   };
+  ovResize?.disconnect();
+  ovResize = new ResizeObserver(() => requestAnimationFrame(draw));
+  ovResize.observe(plot);
+  draw();
 
   // Tháng này so với cùng số ngày của tháng trước
   const t = new Date(today * DAY), y = t.getUTCFullYear(), m = t.getUTCMonth(), dd = t.getUTCDate();
@@ -12722,6 +12752,36 @@ html body #tabSettings { columns:auto; grid-template-columns:repeat(auto-fit, mi
 html body #tabSettings[style*="block"] { display:grid !important; }
 #tabSettings .set-group { min-width:0; }
 #tabSettings .set-group > h3 { margin:8px 4px 10px; font-size:14px; font-weight:700; color:var(--muted); }
+</style>
+<style>
+/* Màn hình lớn: cửa sổ nằm bên phải, trang co sang trái */
+@media (min-width:1000px) {
+  html body { --side:460px; transition:padding-right .25s ease; }
+  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden]))) { padding-right:calc(var(--side) + 12px); overflow:auto; }
+  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden]))) { --dc:calc(50% - var(--side) / 2 + 30px); }
+  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden]))).dock-plus { --dc:calc(50% - var(--side) / 2); }
+  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden]))) #adminNavDock .quick-order-fab { left:calc(50% - var(--side) / 2 + var(--dw) / 2 + 8px); }
+
+  html body .modal-backdrop:not(#adminConfirmModal) { justify-content:flex-end; align-items:stretch; padding:12px; background:transparent; pointer-events:none; }
+  html body .modal-backdrop:not(#adminConfirmModal) > .modal-card { width:var(--side); max-width:var(--side) !important; height:100%; max-height:none !important; pointer-events:auto; box-shadow:0 8px 32px rgba(46,41,35,.2); }
+
+  html body .card.open .od-backdrop { display:none; }
+  html body .card.open .od-body { width:var(--side); }
+
+  html body.set-open::after { background:transparent; }
+  html body #tabSettings .set-card.open { left:auto; right:12px; top:12px; bottom:12px; width:var(--side); max-width:var(--side); height:auto; max-height:none; margin:0 !important; }
+
+  html body .admin-reminders-layer { justify-items:end; align-items:stretch; padding:12px; background:transparent; -webkit-backdrop-filter:none; backdrop-filter:none; pointer-events:none; }
+  html body .admin-reminders-card { width:var(--side); max-width:var(--side); height:100%; max-height:none; overflow-y:auto; pointer-events:auto; }
+}
+/* Khi trang bị co lại mà không đủ chỗ cho bảng đơn: dùng dạng thẻ */
+@media (min-width:1000px) and (max-width:1599px) {
+  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden]))) .od-thead { display:none; }
+  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden]))) #ordersList .od-row { grid-template-columns:auto auto minmax(0,1fr) auto; grid-template-areas:"ava name name total" "ava id date date" "ava pay stat stat"; justify-items:start; }
+  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden]))) #ordersList :is(.od-chan,.od-items) { display:none; }
+  html body:is(.od-open,.set-open,:has(.modal-backdrop.open:not(#adminConfirmModal)),:has(#adminRemindersLayer:not([hidden]))) #ordersList .od-total { justify-self:end; }
+}
+@media (prefers-reduced-motion:reduce) { html body { transition:none; } }
 </style>
 </body>
 </html>
