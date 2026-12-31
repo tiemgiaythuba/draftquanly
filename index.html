@@ -12052,7 +12052,7 @@ function drawAccents(cur){
     if(on){
       tab.querySelectorAll('.set-card.open').forEach(c=>c!==card&&set(c,false));
       // giữ chỗ cũ để các thẻ khác không bị xê dịch
-      if(!card.classList.contains('open')){const h=document.createElement('div');h.className='set-hold';h.style.height=card.offsetHeight+'px';card.before(h);card.hold=h;}
+      if(!card.classList.contains('open')){const h=card.cloneNode(false);h.removeAttribute('id');h.classList.add('set-hold');h.setAttribute('aria-hidden','true');h.inert=true;h.append(card.firstElementChild.cloneNode(true));h.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));card.before(h);card.hold=h;}
     }else card.hold?.remove();
     card.classList.toggle('open',on);card.firstElementChild.setAttribute('aria-expanded',on);
     document.body.classList.toggle('set-open',!!tab.querySelector('.set-card.open'));
@@ -12634,19 +12634,25 @@ function updateTabCounts() {
   markWaiter = async (...args) => { await baseMark(...args); updateTabCounts(); };
   updateTabCounts();
 
-  // Cài đặt: chia nhóm
-  const GROUPS = [["all","Tất cả"],["shop","Cửa hàng",/thông báo, nhận|màu|hiệu ứng|tài khoản/i],["sale","Bán hàng",/ưu đãi|voucher|ngân hàng|ship|vận chuyển/i],["link","Kết nối",/zalo|telegram|email|AI/i]];
-  const tab = document.getElementById("tabSettings"), bar = document.createElement("div");
-  bar.className = "set-view";
-  bar.innerHTML = GROUPS.map(([k, label]) => `<button type="button" data-group="${k}" aria-pressed="${k === "all"}">${label}</button>`).join("");
-  tab.prepend(bar);
-  bar.onclick = e => {
-    const btn = e.target.closest("button");
-    if (!btn) return;
-    const rule = GROUPS.find(g => g[0] === btn.dataset.group)[2];
-    bar.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
-    tab.querySelectorAll(".set-card").forEach(c => { c.hidden = !!rule && !rule.test(c.dataset.key); });
-  };
+  // Cài đặt: xếp mục theo nhóm, mỗi nhóm một cột
+  const GROUPS = [["Cửa hàng",[/tài khoản/i,/thông báo, nhận/i,/màu/i,/hiệu ứng/i]],["Bán hàng",[/ưu đãi/i,/voucher/i,/ngân hàng/i,/phí ship/i,/vận chuyển/i]],["Kết nối",[/zalo/i,/telegram/i,/email/i,/\bAI\b/]]];
+  const tab = document.getElementById("tabSettings");
+  const groups = GROUPS.map(([title]) => {
+    const g = document.createElement("div");
+    g.className = "set-group";
+    g.innerHTML = `<h3>${title}</h3>`;
+    tab.append(g);
+    return g;
+  });
+  const sortCards = () => tab.querySelectorAll(":scope > .set-card:not(.set-hold)").forEach(card => {
+    let g = GROUPS.findIndex(([, rules]) => rules.some(r => r.test(card.dataset.key)));
+    if (g < 0) g = 0;
+    const rank = c => { const n = GROUPS[g][1].findIndex(r => r.test(c.dataset.key)); return n < 0 ? 99 : n; };
+    const next = [...groups[g].querySelectorAll(":scope > .set-card")].find(c => rank(c) > rank(card));
+    groups[g].insertBefore(card, next || null);
+  });
+  sortCards();
+  new MutationObserver(sortCards).observe(tab, { childList:true });
 })();
 </script>
 <style>
@@ -12709,5 +12715,13 @@ body.is-staff #newFeedbackBtn, body.is-staff #feedbackModal { display:none !impo
   }, true);
 })();
 </script>
+<style>
+html { scrollbar-gutter:stable; }
+.form-group .search-field { flex:0 0 auto; }
+html body #tabSettings { columns:auto; grid-template-columns:repeat(auto-fit, minmax(min(280px,100%), 1fr)); gap:0 14px; align-items:start; }
+html body #tabSettings[style*="block"] { display:grid !important; }
+#tabSettings .set-group { min-width:0; }
+#tabSettings .set-group > h3 { margin:8px 4px 10px; font-size:14px; font-weight:700; color:var(--muted); }
+</style>
 </body>
 </html>
