@@ -12768,7 +12768,7 @@ html body #tabSettings[style*="block"] { display:grid !important; }
   html body .card.open .od-backdrop { display:none; }
   html body .card.open .od-body { width:var(--side); }
 
-  html body.set-open::after { background:transparent; }
+  html body.set-open::after { content:none; }
   html body #tabSettings .set-card.open { left:auto; right:12px; top:12px; bottom:12px; width:var(--side); max-width:var(--side); height:auto; max-height:none; margin:0 !important; }
 
   html body .admin-reminders-layer { justify-items:end; align-items:stretch; padding:12px; background:transparent; -webkit-backdrop-filter:none; backdrop-filter:none; pointer-events:none; }
@@ -12783,5 +12783,36 @@ html body #tabSettings[style*="block"] { display:grid !important; }
 }
 @media (prefers-reduced-motion:reduce) { html body { transition:none; } }
 </style>
+<script>
+// Màn hình lớn: bấm ra ngoài khung bên phải thì đóng, bấm trúng mục khác thì chuyển sang mục đó
+(() => {
+  const wide = matchMedia("(min-width:1000px)");
+  const KEEP = ".modal-card, .od-body, .set-card.open, .admin-reminders-card, #adminConfirmModal, #adminNoteErrorLayer, #dtPicker, .tg-select-menu, .order-more-menu, .lightbox-backdrop, .toast, #adminNotesDock, .admin-notes-dock";
+  const closeViews = () => { closeOrderDetail(); window.closeSettingWindow?.(); };
+  const closeAll = () => {
+    // Gọi đúng hàm đóng sẵn có của từng cửa sổ qua cú bấm vào nền của nó
+    document.querySelectorAll(".modal-backdrop.open:not(#adminConfirmModal)").forEach(el => el.click());
+    document.querySelector("#adminRemindersLayer:not([hidden])")?.click();
+    closeViews();
+  };
+  let startedInside = false;
+  addEventListener("pointerdown", e => { startedInside = !!e.target.closest?.(KEEP); }, true);
+  addEventListener("click", e => {
+    const inside = startedInside || !!e.target.closest?.(KEEP);
+    startedInside = false;
+    if (e.isTrusted && wide.matches && !inside) closeAll();
+  }, true);
+  // Đổi tab hoặc tab con thì đóng chi tiết đang mở, trang trở về đầy chiều rộng
+  const viewKey = () => adminActiveTab + [...document.querySelectorAll(".ord-view [aria-pressed='true'], .chat-view [aria-pressed='true']")].map(b => b.textContent.replace(/[()\d]/g, "")).join();
+  const reset = fn => function (...args) {
+    const before = viewKey(), out = fn.apply(this, args);
+    if (viewKey() !== before) closeViews();
+    return out;
+  };
+  switchTab = reset(switchTab);
+  setOrderView = reset(setOrderView);
+  setChatView = reset(setChatView);
+})();
+</script>
 </body>
 </html>
