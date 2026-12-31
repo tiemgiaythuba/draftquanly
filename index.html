@@ -1043,6 +1043,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       <input type="search" id="hdSearch" placeholder="Tìm đơn hàng, sản phẩm..." aria-label="Tìm kiếm" autocomplete="off">
       <kbd>Ctrl K</kbd>
     </div>
+    <div id="adminLoadStatus" class="admin-load-status is-loading" role="status" aria-live="polite" hidden></div>
     <div class="topbar-actions">
       <button type="button" id="bellBtn" class="hd-btn authed-only" aria-label="Thông báo" aria-expanded="false" aria-controls="bellMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Zm4 5h4"/></svg><span id="bellCount" hidden></span></button>
       <button type="button" id="accountBtn" class="hd-btn hd-user" title="Tài khoản" aria-label="Tài khoản" aria-expanded="false" aria-controls="accountMenu" onclick="toggleAccountMenu()">
@@ -1063,7 +1064,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5"></path><path d="M14 8l4 4-4 4"></path><path d="M18 12H8"></path></svg><span>Đăng xuất</span>
       </button>
       </div>
-  <div id="adminLoadStatus" class="admin-load-status is-loading" role="status" aria-live="polite" hidden></div>
+  
 
   <main class="container">
     <!-- Màn hình đăng nhập -->
@@ -1288,7 +1289,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           <label for="lgBlur">Độ mờ</label><input type="range" id="lgBlur" min="0" max="24" style="width:100%">
           <label for="lgBend">Độ khúc xạ</label><input type="range" id="lgBend" min="0" max="60" style="width:100%">
           <p style="font-size:12px;color:var(--muted)">Lưu trên máy này. Khúc xạ chỉ hiện trên Chrome, Edge, Android.</p>
-          <button type="button" class="btn btn-soft btn-sm" id="lgReset">Về giống trang khách</button>
+          <button type="button" class="btn btn-soft btn-sm" id="lgReset">Về giống trang khách</button> <button type="button" class="btn btn-primary btn-sm" id="lgSave">Lưu</button>
         </div>
         <div class="card" id="accentBox">
           <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Màu sắc</strong></div>
@@ -1296,7 +1297,8 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           <div id="accentList" role="radiogroup" aria-label="Màu nhấn"></div>
           <p style="font-size:13px; font-weight:600; margin:16px 0 10px;">Tông nền</p>
           <div id="toneList" class="acc-grid" role="radiogroup" aria-label="Tông nền"></div>
-          <div class="form-group" style="margin-top:14px;"><label for="uiFont">Cỡ chữ trang khách</label><select id="uiFont" class="select" onchange="saveShopUi({font:this.value},'Đã đổi cỡ chữ')"><option value="md">Vừa</option><option value="lg">Lớn</option></select></div>
+          <div class="form-group" style="margin-top:14px;"><label for="uiFont">Cỡ chữ trang khách</label><select id="uiFont" class="select"><option value="md">Vừa</option><option value="lg">Lớn</option></select></div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveLook(this)">Lưu giao diện</button>
         </div>
           <div class="card" id="fxBox">
           <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Hiệu ứng dịp lễ</strong></div>
@@ -11880,22 +11882,6 @@ function renderCustList() {
   new MutationObserver(list => list.forEach(m => { if (m.target.matches(LAYERS)) mark(m.target); }))
     .observe(document.body, { subtree:true, attributes:true, attributeFilter:["class", "open", "hidden"] });
 
-  // Bấm: lún nhẹ, thả ra thì nảy về.
-  addEventListener("pointerdown", e => {
-    if (calm.matches || e.button > 0) return;
-    const el = e.target.closest("button, summary, [role=button]");
-    if (!el || el.disabled) return;
-    const small = el.offsetWidth < 120;
-    const down = el.animate({ scale: small ? "0.965 0.975" : "0.992 0.988" }, { duration:180, easing:"cubic-bezier(.33,1,.68,1)", fill:"forwards" });
-    const up = () => {
-      ["pointerup", "pointercancel"].forEach(t => removeEventListener(t, up, true));
-      const from = getComputedStyle(el).scale;
-      down.cancel();
-      el.animate([{ scale: from === "none" ? "1 1" : from }, { scale: small ? "1.012 0.994" : "1.002 0.999", offset:.55 }, { scale:"1 1" }], { duration:520, easing:"cubic-bezier(.37,0,.22,1)" });
-    };
-    ["pointerup", "pointercancel"].forEach(t => addEventListener(t, up, true));
-  }, true);
-
   // Mục gập/mở: cao dần khi mở, thu dần khi đóng.
   const running = new WeakMap();
   document.addEventListener("click", e => {
@@ -12014,13 +12000,28 @@ function drawTones(cur){
   document.getElementById('toneList').replaceChildren(...Object.entries(TONES).map(([k,t])=>{
     const b=document.createElement('button');b.type='button';b.className='acc';b.setAttribute('role','radio');b.setAttribute('aria-checked',k===cur);
     b.innerHTML=`<i style="background:linear-gradient(135deg,${t[2]},${t[1]} 50%,${t[3]})"></i>${t[0]}`;
-    b.onclick=async()=>{applyTone(k);fxTheme();drawTones(k);if(!await saveShopUi({tone:k},'Đã đổi tông nền')){applyTone(cur);fxTheme();drawTones(cur);}};
+    b.onclick=()=>{pendTone=k;applyTone(k,true);drawTones(k);};
     return b;
   }));
 }
 async function saveShopUi(patch,done){
   try{const r=await callApi({action:'save_settings',shopUi:patch});if(!r||r.ok===false)throw new Error(r?.error);showToast(done);return true;}
   catch(err){showToast(err.message||'Chưa lưu được, thử lại nhé');return false;}
+}
+var pendAccent,pendTone;
+async function saveLook(btn){
+  btn.disabled=true;
+  try{
+    const body={action:'save_settings',shopUi:{font:uiFont.value}};
+    if(pendTone)body.shopUi.tone=pendTone;
+    if(pendAccent)body.accentColor=pendAccent;
+    const r=await callApi(body);if(!r||r.ok===false)throw new Error(r?.error);
+    if(pendAccent)applyAccent(pendAccent);if(pendTone)applyTone(pendTone);
+    pendAccent=pendTone=null;fxTheme();
+    const holiday=(window.fxList||[]).some(x=>x.on&&Date.parse(x.from+':00+07:00')<=Date.now()&&Date.now()<Date.parse(x.to+':00+07:00')&&(x.accent||x.tone));
+    showToast(holiday?'Đã lưu. Đang có màu dịp lễ nên màu mới hiện sau khi hết lễ':'Đã lưu giao diện');
+  }catch(e){showToast(e.message||'Chưa lưu được, thử lại nhé');}
+  btn.disabled=false;
 }
 function loadShopUi(u){
   if(!u)return;applyTone(u.tone||'kem');drawTones(u.tone);
@@ -12031,11 +12032,7 @@ function drawAccents(cur){
   document.getElementById('accentList').replaceChildren(...Object.entries(ACCENTS).map(([k,t])=>{
     const b=document.createElement('button');b.type='button';b.className='acc';b.setAttribute('role','radio');b.setAttribute('aria-checked',k===cur);
     b.innerHTML=`<i style="background:${t[1]}"></i>${t[0]}`;
-    b.onclick=async()=>{
-      applyAccent(k);fxTheme();drawAccents(k);
-      try{const r=await callApi({action:'save_settings',accentColor:k});if(!r||r.ok===false)throw new Error(r?.error);showToast('Đã đổi màu nhấn');}
-      catch(err){applyAccent(cur);fxTheme();drawAccents(cur);showToast(err.message||'Chưa lưu được màu, thử lại nhé');}
-    };
+    b.onclick=()=>{pendAccent=k;applyAccent(k,true);drawAccents(k);};
     return b;
   }));
 }
@@ -12868,7 +12865,7 @@ html body :is(#bellMenu,#accountMenu){animation:lq-down .32s var(--ease)}
 </style>
 <script>
 (function(){
-var d={c:54,b:7,r:28},v;try{v=Object.assign({},d,JSON.parse(localStorage.getItem('tg_glass')))}catch(e){v=Object.assign({},d)}
+var d={c:54,b:7,r:0},v;try{v=Object.assign({},d,JSON.parse(localStorage.getItem('tg_glass')))}catch(e){v=Object.assign({},d)}
 var ok=!!window.chrome&&CSS.supports('backdrop-filter','url(#a)'),NS='http://www.w3.org/2000/svg';
 var SEL='.topbar,.admin-dock,#bellMenu,.tg-select-menu,.order-more-menu,.cat-menu,.admin-nav-menu,#accountMenu,.dt-card,.modal-card,.admin-notes-panel';
 var svg=document.createElementNS(NS,'svg');svg.setAttribute('style','position:absolute;width:0;height:0');document.body.appendChild(svg);
@@ -12892,14 +12889,31 @@ var wait;new MutationObserver(function(){clearTimeout(wait);wait=setTimeout(scan
 function apply(save){var s=document.documentElement.style;s.setProperty('--ga',(100-v.c)/100);s.setProperty('--gb',v.b+'px');seen.forEach(function(f,el){draw(el)});if(save)try{localStorage.setItem('tg_glass',JSON.stringify(v))}catch(e){}}
 var ids={lgClear:'c',lgBlur:'b',lgBend:'r'};
 function sync(){for(var i in ids){var e=document.getElementById(i);if(e)e.value=v[ids[i]]}}
-document.addEventListener('input',function(e){var k=ids[e.target.id];if(k){v[k]=+e.target.value;apply(true)}});
-document.addEventListener('click',function(e){if(e.target.id==='lgReset'){v=Object.assign({},d);sync();apply(true)}});
+document.addEventListener('input',function(e){var k=ids[e.target.id];if(k){v[k]=+e.target.value;apply()}});
+document.addEventListener('click',function(e){if(e.target.id==='lgReset'){v=Object.assign({},d);sync();apply()}if(e.target.id==='lgSave'){apply(true);showToast('Đã lưu')}});
 /* Đổi tab: trang mới trượt vào từ phía của nút vừa bấm */
 var last=0;document.addEventListener('click',function(e){var btn=e.target.closest('.dock-btn');if(!btn)return;var all=[].slice.call(document.querySelectorAll('.dock-btn')),i=all.indexOf(btn);if(i===last)return;var dir=i>last?1:-1;last=i;
 if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-requestAnimationFrame(function(){var t=[].find.call(document.querySelectorAll('section[id^=tab]'),function(x){return x.offsetParent});if(t)t.animate([{translate:(48*dir)+'px 0',opacity:.3},{translate:'0 0',opacity:1}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'})})},true);
+requestAnimationFrame(function(){var t=[].find.call(document.querySelectorAll('section[id^=tab]'),function(x){return x.offsetParent});if(t)t.animate([{translate:(24*dir)+'px 0'},{translate:'0 0'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'})})},true);
 sync();apply();
 })();
 </script>
+<style>
+/* Ánh màu nền phía sau kính, theo màu nhấn */
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 45% at 85% 0%,rgba(var(--son-rgb),.22),transparent 70%),radial-gradient(55% 50% at 0% 100%,rgba(214,150,60,.20),transparent 70%),radial-gradient(45% 40% at 100% 80%,rgba(70,100,150,.14),transparent 70%)}
+/* Khung và nút: kính có viền sáng. Không làm mờ từng ô để cuộn mượt */
+html body :is(.card,.ord-panel,.ord-tiles button,.od-row,.pill:not(.active),.ord-view,.tg-select-trigger,.hd-search,.btn:not(.btn-primary,.btn-accent),input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea){background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.28))!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(var(--son-rgb),.12),0 8px 24px rgba(72,45,32,.08)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .hd-search input{background:none!important;border:0!important;box-shadow:none!important}
+html body :is(.btn-primary,.btn-accent,.pill.active){box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px rgba(var(--son-rgb),.35)!important}
+/* Bấm: lún đều, không nảy */
+html body :is(button,summary,[role=button]){transition:scale .16s ease-out,background-color .2s,color .2s}
+html body :is(button,summary,[role=button]):not(:disabled):active{scale:.97;transition-duration:.08s}
+/* Trạng thái tải nằm trong header */
+html body .topbar #adminLoadStatus{position:static!important;flex:0 1 auto;min-width:0;max-width:46vw;margin:0 0 0 auto;padding:5px 12px!important;border-radius:999px!important;font-size:12px;white-space:nowrap;gap:8px}
+html body .topbar #adminLoadStatus[hidden]{display:none}
+#adminLoadStatus span{overflow:hidden;text-overflow:ellipsis}
+#adminLoadStatus.is-loading::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;border:2px solid rgba(var(--son-rgb),.25);border-top-color:var(--son);animation:lq-spin .8s linear infinite}
+@keyframes lq-spin{to{rotate:360deg}}
+</style>
 </body>
 </html>
