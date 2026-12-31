@@ -1142,6 +1142,10 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
 
       <!-- TAB 1: ĐƠN HÀNG -->
       <section id="tabOrders">
+        <div class="ord-head">
+          <div><h2>Đơn hàng</h2><p class="ov-note" id="ordSummary"></p></div>
+          <div class="ord-head-actions"><button type="button" class="btn btn-soft" onclick="exportTaxRevenueCsv()">Xuất sổ thuế</button><button type="button" class="btn btn-primary" onclick="openQuickOrderModal()">+ Tạo đơn</button></div>
+        </div>
         <div class="ov-range ord-view" role="group" aria-label="Chế độ xem đơn hàng">
           <button type="button" data-view="list" aria-pressed="true" onclick="setOrderView('list')">Đơn</button>
           <button type="button" data-view="pack" aria-pressed="false" onclick="setOrderView('pack')">Đóng gói <span id="packCount"></span></button>
@@ -1159,12 +1163,14 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         
         
         
+        <div class="ord-tiles" id="ordTiles"></div>
+        <div class="ord-panel">
+        <div class="ord-chips" id="ordChips" role="group" aria-label="Lọc nhanh"></div>
         <div class="search-filter-bar">
           <div class="search-field"><input type="text" id="orderSearchInput" aria-label="Tìm đơn hàng" class="input" placeholder="Tìm khách, SĐT, tài khoản hoặc mã đơn" oninput="renderOrders(); updateSearchClearButton(this)" /><button type="button" class="search-clear-btn" aria-label="Xóa tìm kiếm đơn hàng" onclick="clearSearchInput('orderSearchInput', renderOrders)">×</button></div>
           <select id="orderMonthFilter" aria-label="Lọc đơn hàng theo tháng" class="select" style="width:155px;" onchange="renderOrders()">
             <option value="">Tất cả các tháng</option>
           </select>
-          <button type="button" class="btn btn-soft btn-sm" onclick="exportTaxRevenueCsv()">Xuất sổ thuế (.csv)</button>
         </div>
         <div class="scope-switch" role="group" aria-label="Loại đơn">
         <button type="button" data-scope="sale" aria-pressed="true" onclick="setOrderScope('sale')">Đơn bán</button>
@@ -1184,7 +1190,9 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
             <option value="task:payment">Cần đối soát chuyển khoản</option>
           </select>
         </div>
+        <div class="od-thead" aria-hidden="true"><span></span><span>Khách hàng</span><span>Mã đơn</span><span>Ngày đặt</span><span>Kênh</span><span>Sản phẩm</span><span>Thanh toán</span><span>Trạng thái</span><span>Tổng tiền</span></div>
         <div id="ordersList"></div>
+        </div>
         <details class="ord-stats"><summary>Số liệu đơn hàng</summary>
         <section class="month-summary-card" id="monthlySummaryCard" aria-labelledby="monthlySummaryTitle">
           <div class="month-summary-head"><div class="month-summary-heading"><strong class="month-summary-title" id="monthlySummaryTitle">Tháng hiện tại</strong><span id="monthlySummaryMonth" style="font-size:13px;color:var(--muted);"></span></div><button type="button" class="stats-collapse-toggle" id="monthlySummaryToggle" aria-expanded="true" onclick="toggleOrderStatsSection('monthlySummaryCard','monthlySummaryStats')">Thu gọn</button></div>
@@ -5919,8 +5927,13 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           <div class="card order-card ${openOrderId === String(o.orderId) ? "open" : ""}" data-order-id="${escapeHtml(o.orderId)}">
             <button type="button" class="od-row" aria-haspopup="dialog" onclick="openOrderDetail('${safeOrderId}')">
               <span class="od-ava" aria-hidden="true">${escapeHtml(String(o.customerName || "?").trim().split(/\s+/).slice(-2).map(w => w.charAt(0)).join("").toUpperCase())}</span>
-              <span class="od-who"><strong>${escapeHtml(o.customerName)}</strong><small>#${escapeHtml(o.orderId)}</small><small>${escapeHtml(formatOrderCreatedAt(o.createdAt, o.orderId))} · ${escapeHtml(normPlatform)}</small></span>
-              <span class="od-tags">${isConsignment ? `<span class="badge badge-info">Ký gửi</span>` : (isDone ? "" : `<span class="badge ${payBadgeClass}">${payBadgeLabel}</span>`)}<span class="badge ${badgeCls}">${escapeHtml(o.status)}</span></span>
+              <strong class="od-name">${escapeHtml(o.customerName)}</strong>
+              <span class="od-id">#${escapeHtml(o.orderId)}</span>
+              <span class="od-date">${escapeHtml(formatOrderCreatedAt(o.createdAt, o.orderId))}</span>
+              <span class="od-chan">${escapeHtml(normPlatform)}</span>
+              <span class="od-items">${orderItemsBrief(o)}</span>
+              <span class="od-pay">${isConsignment ? `<span class="badge badge-info">Ký gửi</span>` : (isDone ? `<span class="badge badge-ok">Đã trả đủ</span>` : `<span class="badge ${payBadgeClass}">${payBadgeLabel}</span>`)}</span>
+              <span class="od-stat"><span class="badge ${badgeCls}">${escapeHtml(o.status)}</span></span>
               <b class="od-total">${fmtVND(isConsignment ? getConsignmentGoodsValue(o) : o.total)}</b>
             </button>
             <div class="od-backdrop" onclick="closeOrderDetail()"></div>
@@ -12179,7 +12192,6 @@ html :is(#ordersList .order-card, #productsList .admin-product-card) { position:
 .od-who small { font-size:11px; color:var(--muted); }
 .od-tags { grid-area:tags; display:flex; flex-wrap:wrap; gap:5px; }
 .od-total { grid-area:total; align-self:start; font-size:14px; white-space:nowrap; }
-@media (min-width:720px) { .od-row { grid-template-columns:auto minmax(0,1fr) 250px 120px; grid-template-areas:"ava who tags total"; } .od-total { align-self:center; text-align:right; } }
 .od-body, .od-backdrop { display:none; }
 .card.open .od-backdrop { display:block; position:fixed; inset:0; z-index:50; background:rgba(46,41,35,.35); }
 .card.open .od-body { display:block; position:fixed; z-index:51; left:0; right:0; bottom:0; max-height:90vh; max-height:90dvh; overflow-y:auto; overscroll-behavior:contain; padding:16px 16px calc(24px + env(safe-area-inset-bottom)); border-radius:24px 24px 0 0; background:var(--tone, #F8F4EE); box-shadow:0 -10px 40px rgba(46,41,35,.25); }
@@ -12358,7 +12370,7 @@ html body .brand h1 { font-family:inherit; font-size:13px; font-weight:400; colo
 #bellMenu button:hover { background:rgba(var(--son-rgb),.08); }
 #bellMenu p { padding:12px; color:var(--muted); }
 body:not(.authed) .authed-only, body:not(.authed) .hd-name { display:none !important; }
-#tabOrders .search-filter-bar .search-field, #tabProducts .search-field, #tabChats #chatLogView .search-field { display:none; }
+#tabProducts .search-field, #tabChats #chatLogView .search-field { display:none; }
 @media (min-width:720px) {
   html body .topbar { margin-inline:28px; flex-wrap:nowrap; }
   .hd-search { order:0; flex:0 1 440px; }
@@ -12441,6 +12453,70 @@ body:not(.authed) .authed-only, body:not(.authed) .hd-name { display:none !impor
     updateCrumb();
   });
   if ($("dashboardView").style.display === "block") document.body.classList.add("authed");
+})();
+</script>
+<style>
+.ord-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:10px; margin-bottom:12px; }
+.ord-head h2 { font-family:"Lora",serif; font-size:28px; line-height:1.2; }
+.ord-head-actions { display:flex; gap:8px; }
+#adminActionCard, .order-filter-row { display:none !important; }
+.ord-tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
+.ord-tiles button { display:flex; flex-direction:column; align-items:flex-start; padding:12px 14px; border:1px solid #fff; border-radius:18px; background:rgba(255,255,255,.62); font:inherit; font-size:12px; color:var(--muted); text-align:left; cursor:pointer; }
+.ord-tiles b { font-size:24px; color:var(--text); }
+.ord-panel { padding:10px; border:1px solid #fff; border-radius:22px; background:rgba(255,255,255,.35); }
+.ord-chips { display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; scrollbar-width:none; }
+.ord-chips button { flex:0 0 auto; min-height:36px; padding:0 12px; border:1px solid var(--border); border-radius:999px; background:rgba(255,255,255,.6); font:inherit; font-size:13px; font-weight:600; color:var(--text); cursor:pointer; }
+.ord-chips button[aria-pressed="true"] { background:var(--son); border-color:var(--son); color:#fff; }
+.ord-chips small { margin-left:6px; opacity:.7; }
+.ord-panel .scope-switch { margin:0 0 8px; }
+.od-thead { display:none; }
+#ordersList .od-row { grid-template-columns:auto auto minmax(0,1fr) auto; grid-template-areas:"ava name name total" "ava id date date" "ava pay stat stat"; justify-items:start; }
+#ordersList .od-name { grid-area:name; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; }
+.od-id { grid-area:id; font-size:11px; color:var(--muted); }
+.od-date { grid-area:date; font-size:11px; color:var(--muted); }
+.od-pay { grid-area:pay; } .od-stat { grid-area:stat; }
+#ordersList .od-chan, #ordersList .od-items { display:none; }
+#ordersList .od-total { justify-self:end; }
+.od-items { display:flex; align-items:center; gap:4px; font-size:12px; color:var(--muted); }
+.od-items i { width:30px; height:30px; border-radius:9px; display:grid; place-items:center; background:#fff; color:var(--text); font-style:normal; font-size:10px; font-weight:700; }
+@media (min-width:720px) { .ord-tiles { grid-template-columns:repeat(4,minmax(0,1fr)); } .ord-panel .scope-switch { width:max-content; margin-left:auto; } }
+@media (min-width:1000px) {
+  .od-thead, #ordersList .od-row { display:grid; grid-template-columns:38px minmax(140px,1.6fr) minmax(110px,1fr) minmax(125px,1fr) 90px 100px 130px 120px 110px; gap:10px; align-items:center; }
+  #ordersList .od-row { grid-template-areas:"ava name id date chan items pay stat total"; padding:9px 12px; }
+  .od-thead { padding:4px 13px 8px; font-size:12px; color:var(--muted); }
+  .od-thead span:last-child { text-align:right; }
+  #ordersList .od-chan { display:block; grid-area:chan; font-size:12px; }
+  #ordersList .od-items { display:flex; grid-area:items; }
+  .od-id, .od-date { font-size:12px; overflow-wrap:anywhere; }
+  #ordersList .od-total { align-self:center; }
+}
+</style>
+<script>
+function orderItemsBrief(o) {
+  let items = [];
+  try { items = JSON.parse(o.itemsJson || "[]"); } catch (e) {}
+  const boxes = items.slice(0, 2).map(it => `<i>${escapeHtml(String(it.name || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase())}</i>`).join("");
+  return boxes + `<span>${items.length} mục</span>`;
+}
+(() => {
+  const $ = id => document.getElementById(id);
+  const CHIPS = [["Tất cả","Tất cả"],["Chờ xác nhận","Chờ xác nhận"],["Đã xác nhận","Đã xác nhận"],["Đang giao","Đang giao"],["Hoàn thành","Hoàn thành"],["Đã hủy","Đã hủy"],["task:payment","Chờ đối soát"],["task:lot-assignment","Chưa gán mẻ"]];
+  const renderHead = () => {
+    const month = currentVnMonthKey();
+    $("ordSummary").textContent = `${calculateMonthlyOrderStats(allOrders, month).totalOrders} đơn trong ${formatMonthLabel(month).replace(/^T/, "t")}, tổng cộng ${allOrders.length} đơn.`;
+    const tasks = Object.fromEntries(getAdminActionTasks().map(t => [t.key, t.count]));
+    const toPack = allOrders.filter(o => o.packingStatus === "picking" || (o.status === "Đã xác nhận" && !String(o.packingSessionId || "").trim())).length;
+    $("ordTiles").innerHTML = [["waiting","Chờ xác nhận",tasks.waiting],["pack","Cần đóng gói",toPack],["payment","Chờ đối soát chuyển khoản",tasks.payment],["shipping","Đang giao",tasks.shipping]]
+      .map(([key, label, n]) => `<button type="button" onclick="${key === "pack" ? "setOrderView('pack')" : `openAdminTask('${key}')`}"><b>${n || 0}</b>${label}</button>`).join("");
+    const scoped = getBaseFilteredOrders().filter(o => isConsignmentOrder(o) === (adminOrderScope === "consign"));
+    const active = adminOrderTaskFilter ? "task:" + adminOrderTaskFilter : orderFilter;
+    $("ordChips").innerHTML = CHIPS.map(([value, label]) => {
+      const count = value === "Tất cả" ? scoped.length : value.startsWith("task:") ? "" : scoped.filter(o => o.status === value).length;
+      return `<button type="button" aria-pressed="${value === active}" onclick="setOrderFilter('${value}')">${label}<small>${count}</small></button>`;
+    }).join("");
+  };
+  const baseRender = renderOrders;
+  renderOrders = function (...args) { const out = baseRender.apply(this, args); renderHead(); return out; };
 })();
 </script>
 </body>
