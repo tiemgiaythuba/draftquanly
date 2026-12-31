@@ -1076,17 +1076,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     <div id="dashboardView" style="display:none;">
       
       <nav class="admin-nav-dock" id="adminNavDock" aria-label="Điều hướng quản trị">
-        <div class="admin-nav-menu" id="adminNavMenu" aria-hidden="true">
-          <button type="button" class="tab-btn admin-nav-item active" id="navOrders" onclick="switchTab('orders')" aria-label="Đơn hàng" title="Đơn hàng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
-          <button type="button" class="tab-btn admin-nav-item" id="navPackaging" onclick="switchTab('packaging')" aria-label="Đóng gói" title="Đóng gói"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 7 8.5-4 8.5 4v10l-8.5 4-8.5-4V7Z"/><path d="m3.5 7 8.5 4 8.5-4M12 11v10M8 5l8.5 4"/></svg></button>
-          <button type="button" class="tab-btn admin-nav-item" id="navProducts" onclick="switchTab('products')" aria-label="Kho giấy" title="Kho giấy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4-9-4Z M3 7v10l9 4 9-4V7M12 11v10"/></svg></button>
-          <button type="button" class="tab-btn admin-nav-item" id="navFaqs" onclick="switchTab('faqs')" aria-label="Hỏi đáp" title="Hỏi - Đáp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/><path d="M9 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></button>
-          <button type="button" class="tab-btn admin-nav-item" id="navChats" onclick="switchTab('chats')" aria-label="Lịch sử chat" title="Lịch sử chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg></button>
-          <button type="button" class="tab-btn admin-nav-item" id="navFeedback" onclick="switchTab('feedback')" aria-label="Đánh giá khách hàng" title="Đánh giá khách hàng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.7c0 5.2-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg></button>
-          <button type="button" class="admin-nav-item" onclick="openTool('wait')" aria-label="Khách chờ hàng" title="Khách chờ hàng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg></button>
-          <button type="button" class="admin-nav-item" onclick="openTool('cust')" aria-label="Hồ sơ khách" title="Hồ sơ khách"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21c0-4 4-6 8-6s8 2 8 6"/></svg></button>
-          <button type="button" class="tab-btn admin-nav-item" id="navSettings" onclick="switchTab('settings')" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.3 7.3 0 0 0-1.63-.94l-.36-2.54a.49.49 0 0 0-.49-.42h-3.84a.49.49 0 0 0-.49.42l-.36 2.54c-.59.23-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.65 8.84a.5.5 0 0 0 .12.64L4.8 11.06a6.5 6.5 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.39 1.04.71 1.63.94l.36 2.54a.49.49 0 0 0 .49.42h3.84a.49.49 0 0 0 .49-.42l.36-2.54c.59-.23 1.13-.55 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58Z"/><circle cx="12" cy="12" r="3"/></svg></button>
-        </div>
+        <div class="admin-dock" id="adminNavMenu"><button type="button" class="dock-btn" id="navOverview" onclick="switchTab('overview')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm10 7h6V11h-6v9ZM4 20h6v-4H4v4ZM14 8h6V4h-6v4Z"/></svg><span>Tổng quan</span></button><button type="button" class="dock-btn" id="navOrders" onclick="switchTab('orders')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21V3Zm3 5h4m-4 4h4"/></svg><span>Đơn hàng</span></button><button type="button" class="dock-btn" id="navProducts" onclick="switchTab('products')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7m-9 4v10"/></svg><span>Sản phẩm</span></button><button type="button" class="dock-btn" id="navChats" onclick="switchTab('chats')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8 0 0 1-12.5 7L3 20l1.6-4.6A8.5 8 0 1 1 21 11.5Z"/></svg><span>Chat</span></button><button type="button" class="dock-btn" id="navSettings" onclick="switchTab('settings')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M16 5v4M8 15v4"/></svg><span>Cài đặt</span></button></div>
         <button type="button" class="nav-fab quick-order-fab" id="quickOrderFab" aria-label="Tạo đơn mới" title="Tạo đơn mới · bấm giữ để tìm kiếm" onclick="handleAdminQuickFabClick(event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
         <div class="admin-floating-search" id="adminFloatingSearch" role="search" aria-label="Tìm kiếm nhanh">
           <div class="admin-floating-search-row">
@@ -1095,8 +1085,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           </div>
           <div class="admin-floating-answer" id="adminFloatingAnswer" role="status" aria-live="polite" hidden></div>
         </div>
-        <button type="button" class="nav-fab" id="adminNavToggle" aria-label="Mở điều hướng" aria-expanded="false" aria-controls="adminNavMenu" onclick="toggleAdminNav(event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-      </nav>
+        </nav>
 
       <div class="admin-notes-dock" id="adminNotesDock">
         <button type="button" class="nav-fab admin-notes-fab" id="adminNotesToggle" aria-label="Mở ghi chú" aria-expanded="false" aria-controls="adminNotesPanel" onclick="toggleAdminNotes(event)">
@@ -1130,27 +1119,41 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         </section>
       </div>
 
+      <section id="tabOverview" style="display:none;">
+        <div class="ov-range" role="group" aria-label="Khoảng thời gian">
+          <button type="button" data-days="7">7 ngày</button><button type="button" data-days="30">30 ngày</button><button type="button" data-days="90">90 ngày</button>
+        </div>
+        <div class="ov-kpis" id="ovKpis"></div>
+        <div class="card ov-card"><strong>Xu hướng doanh thu</strong><div id="ovChart"></div></div>
+        <div class="card ov-card" id="ovMonth"></div>
+        
+        
+        <div class="card ov-card" id="ovMix"></div>
+        
+        <div class="card ov-card"><strong>Công cụ khác</strong><div class="ov-short"><button type="button" class="btn btn-soft" onclick="switchTab('faqs')">Hỏi đáp</button><button type="button" class="btn btn-soft" onclick="switchTab('feedback')">Đánh giá</button><button type="button" class="btn btn-soft" onclick="openTool('wait')">Khách chờ hàng</button><button type="button" class="btn btn-soft" onclick="openTool('cust')">Hồ sơ khách</button></div></div>
+      </section>
+
       <!-- TAB 1: ĐƠN HÀNG -->
       <section id="tabOrders">
-        <section class="month-summary-card" id="monthlySummaryCard" aria-labelledby="monthlySummaryTitle">
-          <div class="month-summary-head"><div class="month-summary-heading"><strong class="month-summary-title" id="monthlySummaryTitle">Tháng hiện tại</strong><span id="monthlySummaryMonth" style="font-size:13px;color:var(--muted);"></span></div><button type="button" class="stats-collapse-toggle" id="monthlySummaryToggle" aria-expanded="true" onclick="toggleOrderStatsSection('monthlySummaryCard','monthlySummaryStats')">Thu gọn</button></div>
-          <div class="month-summary-grid" id="monthlySummaryStats" aria-live="polite"></div>
-        </section>
-        <section class="order-stats-section" id="orderStatsSection" aria-label="Thống kê đơn hàng">
-          <div class="stats-collapse-head"><div class="stats-scope-label" id="orderStatsScope">Theo bộ lọc</div><button type="button" class="stats-collapse-toggle" id="orderStatsToggle" aria-expanded="true" onclick="toggleOrderStatsSection('orderStatsSection','orderStatsContent')">Thu gọn</button></div>
-          <div id="orderStatsContent"><div class="stats-bar" id="orderStats"></div></div>
-        </section>
+        <div class="ov-range ord-view" role="group" aria-label="Chế độ xem đơn hàng">
+          <button type="button" data-view="list" aria-pressed="true" onclick="setOrderView('list')">Danh sách đơn</button>
+          <button type="button" data-view="pack" aria-pressed="false" onclick="setOrderView('pack')">Đóng gói <span id="packCount"></span></button>
+        </div>
+        <div id="ordPackView" hidden><p class="ov-note">Chọn đơn để gom hàng. Không tự trừ kho.</p><div id="packingWorkspace" aria-live="polite"></div></div>
+        <div id="ordListView">
         <section id="adminActionCard" class="admin-action-card" aria-labelledby="adminActionTitle">
           <div class="admin-action-head"><strong id="adminActionTitle" style="font-size:14px;color:var(--primary);">Danh sách cần xử lý</strong><span id="adminActionTotal" class="badge badge-info">0 việc</span></div>
           <div id="adminActionList" class="admin-action-list"></div>
         </section>
-        <div id="topProductsChartBox"></div>
+        
+        
+        
+        
         <div class="search-filter-bar">
           <div class="search-field"><input type="text" id="orderSearchInput" aria-label="Tìm đơn hàng" class="input" placeholder="Tìm khách, SĐT, tài khoản hoặc mã đơn" oninput="renderOrders(); updateSearchClearButton(this)" /><button type="button" class="search-clear-btn" aria-label="Xóa tìm kiếm đơn hàng" onclick="clearSearchInput('orderSearchInput', renderOrders)">×</button></div>
           <select id="orderMonthFilter" aria-label="Lọc đơn hàng theo tháng" class="select" style="width:155px;" onchange="renderOrders()">
             <option value="">Tất cả các tháng</option>
           </select>
-          <button type="button" class="btn btn-primary btn-sm" onclick="openQuickOrderModal()">+ Tạo đơn</button>
           <button type="button" class="btn btn-soft btn-sm" onclick="exportTaxRevenueCsv()">Xuất sổ thuế (.csv)</button>
         </div>
         <div class="scope-switch" role="group" aria-label="Loại đơn">
@@ -1172,16 +1175,22 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           </select>
         </div>
         <div id="ordersList"></div>
+        <details class="ord-stats"><summary>Số liệu đơn hàng</summary>
+        <section class="month-summary-card" id="monthlySummaryCard" aria-labelledby="monthlySummaryTitle">
+          <div class="month-summary-head"><div class="month-summary-heading"><strong class="month-summary-title" id="monthlySummaryTitle">Tháng hiện tại</strong><span id="monthlySummaryMonth" style="font-size:13px;color:var(--muted);"></span></div><button type="button" class="stats-collapse-toggle" id="monthlySummaryToggle" aria-expanded="true" onclick="toggleOrderStatsSection('monthlySummaryCard','monthlySummaryStats')">Thu gọn</button></div>
+          <div class="month-summary-grid" id="monthlySummaryStats" aria-live="polite"></div>
+        </section>
+        <section class="order-stats-section" id="orderStatsSection" aria-label="Thống kê đơn hàng">
+          <div class="stats-collapse-head"><div class="stats-scope-label" id="orderStatsScope">Theo bộ lọc</div><button type="button" class="stats-collapse-toggle" id="orderStatsToggle" aria-expanded="true" onclick="toggleOrderStatsSection('orderStatsSection','orderStatsContent')">Thu gọn</button></div>
+          <div id="orderStatsContent"><div class="stats-bar" id="orderStats"></div></div>
+        </section>
+        <div id="topProductsChartBox"></div>
+        </details>
+        </div>
       </section>
 
       <!-- TAB: ĐÓNG GÓI — trạng thái độc lập với trạng thái giao hàng -->
-      <section id="tabPackaging" style="display:none;">
-        <div class="packing-page-head">
-          <h2>Đóng gói</h2>
-          <p>Chọn đơn để gom hàng. Không tự trừ kho.</p>
-        </div>
-        <div id="packingWorkspace" aria-live="polite"></div>
-      </section>
+      
 
       <!-- TAB 2: KHO GIẤY -->
       <section id="tabProducts" style="display:none;">
@@ -1300,14 +1309,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           </div>
         </div>
         
-        <div class="card">
-<div class="card-top"><strong style="font-size:14px; color:var(--primary);">Thông báo đơn mới</strong><span id="notifyBadge" class="badge badge-hidden">Đang tắt</span></div>
-<p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Báo cả khi bạn đang ở tab khác, miễn là trang quản trị còn mở. Cài đặt này áp dụng riêng cho thiết bị đang dùng.</p>
-<p id="notifyHint" style="font-size:13px; color:var(--warn-text);"></p>
-<button type="button" class="btn btn-primary btn-sm" id="notifyBtn">Bật thông báo</button>
-</div>
-
-<!-- Cài đặt Kiểu 1: Ưu đãi đồng loạt toàn tiệm & Quy tắc chống xung đột -->
+        <!-- Cài đặt Kiểu 1: Ưu đãi đồng loạt toàn tiệm & Quy tắc chống xung đột -->
         <div class="card">
           <div class="card-top">
             <strong style="font-size:14px; color:var(--primary);">Ưu đãi toàn tiệm</strong>
@@ -2449,7 +2451,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     const ADMIN_TRUSTED_DEVICE_STORAGE_KEY = "tiemgiay_admin_trusted_device_v1";
     const ADMIN_TAB_STORAGE_KEY = "tiemgiay_admin_active_tab_v1";
     const ADMIN_TRUSTED_DEVICE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-    const ADMIN_VALID_TABS = ["orders", "packaging", "products", "faqs", "chats", "feedback", "settings"];
+    const ADMIN_VALID_TABS = ["overview", "orders", "products", "faqs", "chats", "feedback", "settings"];
 
     function saveAdminSession(token) {
       adminSessionToken = String(token || "");
@@ -2929,9 +2931,9 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
 
     function loadAdminTab() {
       try {
-        const tab = localStorage.getItem(ADMIN_TAB_STORAGE_KEY) || "orders";
-        return ADMIN_VALID_TABS.includes(tab) ? tab : "orders";
-      } catch (e) { return "orders"; }
+        const tab = localStorage.getItem(ADMIN_TAB_STORAGE_KEY) || "overview";
+        return ADMIN_VALID_TABS.includes(tab) ? tab : "overview";
+      } catch (e) { return "overview"; }
     }
 
     function applyOrderStatsCollapse(sectionId, contentId, collapsed) {
@@ -4030,7 +4032,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     function updateAdminQuickAction(tab) {
       const btn = document.getElementById("quickOrderFab");
       if (!btn) return;
-      const action = ADMIN_QUICK_ACTIONS[tab];
+      const action = ADMIN_QUICK_ACTIONS[tab === "overview" ? "orders" : tab];
       btn.hidden = !action;
       if (!action) return;
       btn.dataset.action = action.run;
@@ -4060,22 +4062,29 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     }
 
     function switchTab(tab) {
+      const wantPack = tab === "packaging";
+      if (wantPack) tab = "orders";
       if (!ADMIN_VALID_TABS.includes(tab)) return;
+      if (tab === "orders") setOrderView(wantPack ? "pack" : "list");
       if (adminActiveTab && adminActiveTab !== tab) saveAdminViewState(adminActiveTab);
       adminActiveTab = tab;
       saveAdminTab(tab);
       if (tab !== "orders") adminOrderTaskFilter = "";
       if (tab === "products" && productsNeedRender) { renderProducts(); productsNeedRender = false; }
-      if (tab === "packaging") renderPackingTab();
-      const tabs = ["orders", "packaging", "products", "faqs", "chats", "feedback", "settings"];
       updateAdminQuickAction(tab);
-      tabs.forEach(t => {
+      const dockTab = { faqs: "chats", feedback: "overview" }[tab] || tab;
+      ADMIN_VALID_TABS.forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         const navBtn = document.getElementById("nav" + cap);
-        navBtn.classList.toggle("active", t === tab);
-        navBtn.setAttribute("aria-current", t === tab ? "page" : "false");
+        if (navBtn) {
+          navBtn.classList.toggle("active", t === dockTab);
+          navBtn.setAttribute("aria-current", t === dockTab ? "page" : "false");
+        }
         document.getElementById("tab" + cap).style.display = t === tab ? "block" : "none";
       });
+      document.body.classList.remove("dock-hidden");
+      document.body.classList.toggle("dock-plus", tab === "orders");
+      closeOrderDetail();
       closeAdminNav();
       window.scrollTo({ top: 0, left: 0, behavior: "auto" });
       initAdminSearchClearButtons();
@@ -5793,7 +5802,9 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       const baseFiltered = getBaseFilteredOrders();
       const validOrders = renderOrderStats();
 
+      renderOverview();
       renderTopProductsChart(validOrders.filter(order => !isConsignmentOrder(order)));
+      renderPackingTab();
 
       const rawList = adminOrderTaskFilter === "payment"
         ? baseFiltered.filter(o => {
@@ -5822,12 +5833,17 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         else expandedOrderDetailIds.delete(id);
       });
       if (!list.length) {
+        openOrderId = ""; document.body.classList.remove("od-open");
         box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Chưa có đơn hàng nào khớp bộ lọc.</div>`;
         return;
       }
 
       const statuses = ["Chờ xác nhận", "Đã xác nhận", "Đang giao", "Hoàn thành", "Đã hủy"];
 
+      const odScroll = box.querySelector(".order-card.open .od-body")?.scrollTop || 0;
+      if (!list.some(o => String(o.orderId) === openOrderId)) openOrderId = "";
+      document.body.classList.toggle("od-open", !!openOrderId);
+      if (openOrderId) expandedOrderDetailIds.add(openOrderId);
       box.innerHTML = list.map(o => {
         const cleanPhone = String(o.phone || "").replace(/^'/, "");
         const isConsignment = isConsignmentOrder(o);
@@ -5881,29 +5897,50 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
               : (o.paymentMethod === "Khách báo đã CK" ? "Khách báo đã CK" : (isPendingTransfer ? "Chờ xác nhận CK" : "COD"))));
 
         return `
-          <div class="card order-card" data-order-id="${escapeHtml(o.orderId)}">
-            <div class="card-top">
-              <div>
-                <strong style="display:block; color:var(--primary); font-size:14px;">#${escapeHtml(o.orderId)}</strong>
-                <div style="font-size:13px; font-weight:700; color:var(--text); margin-top:3px; overflow-wrap:anywhere;">${escapeHtml(o.customerName)}</div>
-                <div style="font-size:13px; font-weight:700; color:var(--primary); margin-top:3px;">${isConsignment ? `Tiền hàng: ${fmtVND(getConsignmentGoodsValue(o))}` : `Tổng: ${fmtVND(o.total)}`}</div>
-                ${isConsignment ? `<div class="order-deposit-summary">Bán ${fmtVND(consignmentTotals.due)} · nhận ${fmtVND(consignmentTotals.received)} · còn ${fmtVND(consignmentTotals.balance)}</div>` : ""}
-                ${hasDeposit && !isDone ? `<div class="order-deposit-summary">${depositConfirmed ? "Đã cọc" : "Chờ cọc"} <strong>${fmtVND(o.depositAmount)}</strong> · còn <strong>${fmtVND(balanceDue)}</strong> ${balancePaymentMethod === "COD" ? "COD" : "CK"}</div>` : ""}
-                <div style="font-size:13px; color:var(--muted);">${escapeHtml(formatOrderCreatedAt(o.createdAt, o.orderId))}</div>
-              </div>
-              <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
-                ${lotStatusBadges}${hasPreorder && !lotStatusBadges ? `<span class="badge badge-warn">Đặt làm 1–3 tuần</span>` : ""}
-                ${isConsignment ? `<span class="badge badge-info">Ký gửi</span>` : (isDone ? "" : `<span class="badge ${payBadgeClass}">${payBadgeLabel}</span>`)}
-                <span class="badge ${badgeCls}">${escapeHtml(o.status)}</span>
-                ${o.packingStatus && !["Đang giao", "Hoàn thành", "Đã hủy"].includes(String(o.status || "")) ? `<span class="badge ${String(o.packingStatus) === "packed" ? "badge-ok" : "badge-info"}">Đóng gói: ${String(o.packingStatus) === "packed" ? "Đã đóng gói" : "Đang lấy"}</span>` : ""}
-              </div>
+          <div class="card order-card ${openOrderId === String(o.orderId) ? "open" : ""}" data-order-id="${escapeHtml(o.orderId)}">
+            <button type="button" class="od-row" aria-haspopup="dialog" onclick="openOrderDetail('${safeOrderId}')">
+              <span class="od-ava" aria-hidden="true">${escapeHtml(String(o.customerName || "?").trim().split(/\s+/).slice(-2).map(w => w.charAt(0)).join("").toUpperCase())}</span>
+              <span class="od-who"><strong>${escapeHtml(o.customerName)}</strong><small>#${escapeHtml(o.orderId)}</small><small>${escapeHtml(formatOrderCreatedAt(o.createdAt, o.orderId))} · ${escapeHtml(normPlatform)}</small></span>
+              <span class="od-tags">${isConsignment ? `<span class="badge badge-info">Ký gửi</span>` : (isDone ? "" : `<span class="badge ${payBadgeClass}">${payBadgeLabel}</span>`)}<span class="badge ${badgeCls}">${escapeHtml(o.status)}</span></span>
+              <b class="od-total">${fmtVND(isConsignment ? getConsignmentGoodsValue(o) : o.total)}</b>
+            </button>
+            <div class="od-backdrop" onclick="closeOrderDetail()"></div>
+            <div class="od-body" role="dialog" aria-modal="true" aria-label="Chi tiết đơn ${escapeHtml(o.orderId)}">
+            <button type="button" class="od-close" aria-label="Đóng chi tiết đơn" onclick="closeOrderDetail()">✕</button>
+            <div class="od-head">
+              <h3>Đơn #${escapeHtml(o.orderId)}</h3>
+              <div class="ov-note">${escapeHtml(formatOrderCreatedAt(o.createdAt, o.orderId))} · ${escapeHtml(normPlatform)}</div>
+              <div class="od-tags">${isConsignment ? `<span class="badge badge-info">Ký gửi</span>` : (isDone ? "" : `<span class="badge ${payBadgeClass}">${payBadgeLabel}</span>`)}<span class="badge ${badgeCls}">${escapeHtml(o.status)}</span>${lotStatusBadges}${hasPreorder && !lotStatusBadges ? `<span class="badge badge-warn">Đặt làm 1–3 tuần</span>` : ""}</div>
             </div>
-          ${isConsignment ? `<div class="consign-actions"><button type="button" class="btn btn-primary" onclick="openConsignmentLedger('${safeOrderId}','received')">Nhập tiền nhận</button><button type="button" class="btn btn-soft" onclick="openConsignmentLedger('${safeOrderId}','due')">Ghi hàng đã bán</button></div>` : ""}
+            ${isConsignment ? `<div class="consign-actions"><button type="button" class="btn btn-primary" onclick="openConsignmentLedger('${safeOrderId}','received')">Nhập tiền nhận</button><button type="button" class="btn btn-soft" onclick="openConsignmentLedger('${safeOrderId}','due')">Ghi hàng đã bán</button></div>` : ""}
 
-            <details class="order-secondary-details" data-order-id="${escapeHtml(o.orderId)}" ${expandedOrderDetailIds.has(String(o.orderId)) ? "open" : ""}>
-              <summary>Chi tiết khách, sản phẩm và giao hàng</summary>
-            <div style="font-size:13px; margin:8px 0; display:flex; flex-direction:column; gap:3px;">
-              <!-- Dòng 1: Tên người nhận + Copy tên -->
+            <h4>Sản phẩm</h4>
+<!-- Khung sản phẩm liệt kê xuống dòng -->
+              <div class="order-items-box">
+                <div style="font-size:13px; font-weight:700; color:var(--muted); margin-bottom:5px;">Sản phẩm đặt:</div>
+                ${formatOrderItemsListHtml(o)}
+                ${isConsignment ? consignmentBreakdownHtml(o, true) : `
+                <div style="border-top:1px dashed var(--border); padding-top:6px; font-size:13px; color:var(--muted);">
+                  Tiền hàng: <strong>${fmtVND(o.subtotal)}</strong>
+                  ${discountAmt > 0 ? ` • Giảm giá: <strong style="color:var(--accent);">-${fmtVND(discountAmt)}</strong>${discountSrcLabel ? ` <span style="font-size:13px; color:var(--accent);">(${escapeHtml(discountSrcLabel)})</span>` : ""}` : ""}
+- Ship khách trả: <strong>${Number(o.shipFee) === 0 ? "Miễn phí" : fmtVND(o.shipFee)}</strong>
+                </div>
+                <div style="margin-top:3px; font-weight:700; color:var(--primary);">
+                  ${isPaid || isDone
+                    ? `Đã thanh toán đủ (Tổng đơn: ${fmtVND(o.total)})`
+                    : (hasDeposit
+                      ? (awaitingDeposit
+                        ? `Chờ chuyển khoản cọc: ${fmtVND(o.depositAmount)}`
+                        : (balancePaymentMethod === "COD" ? `Còn thu COD: ${fmtVND(codToCollect)}` : `Còn chuyển khoản: ${fmtVND(balanceDue)}`))
+                      : (o.paymentMethod === "COD" ? `Thu hộ COD: ${fmtVND(codToCollect)}` : `Chờ chuyển khoản: ${fmtVND(o.total)}`))
+                  }
+                </div>
+                `}
+              </div>
+              ${o.note ? `<div style="color:var(--warn-text); font-size:13px; margin-top:2px;">Ghi chú: ${escapeHtml(o.note)}</div>` : ""}
+            <h4>Khách hàng</h4>
+<div class="od-sec">
+<!-- Dòng 1: Tên người nhận + Copy tên -->
               <div class="cust-info-row">
                 <div class="cust-info-text">👤 <strong>${escapeHtml(o.customerName)}</strong></div>
                 <div class="cust-info-btns">
@@ -5947,33 +5984,9 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
               </div>
               ` : ""}
 
-              <!-- Khung sản phẩm liệt kê xuống dòng -->
-              <div class="order-items-box">
-                <div style="font-size:13px; font-weight:700; color:var(--muted); margin-bottom:5px;">Sản phẩm đặt:</div>
-                ${formatOrderItemsListHtml(o)}
-                ${isConsignment ? consignmentBreakdownHtml(o, true) : `
-                <div style="border-top:1px dashed var(--border); padding-top:6px; font-size:13px; color:var(--muted);">
-                  Tiền hàng: <strong>${fmtVND(o.subtotal)}</strong>
-                  ${discountAmt > 0 ? ` • Giảm giá: <strong style="color:var(--accent);">-${fmtVND(discountAmt)}</strong>${discountSrcLabel ? ` <span style="font-size:13px; color:var(--accent);">(${escapeHtml(discountSrcLabel)})</span>` : ""}` : ""}
-- Ship khách trả: <strong>${Number(o.shipFee) === 0 ? "Miễn phí" : fmtVND(o.shipFee)}</strong>
-                </div>
-                <div style="margin-top:3px; font-weight:700; color:var(--primary);">
-                  ${isPaid || isDone
-                    ? `Đã thanh toán đủ (Tổng đơn: ${fmtVND(o.total)})`
-                    : (hasDeposit
-                      ? (awaitingDeposit
-                        ? `Chờ chuyển khoản cọc: ${fmtVND(o.depositAmount)}`
-                        : (balancePaymentMethod === "COD" ? `Còn thu COD: ${fmtVND(codToCollect)}` : `Còn chuyển khoản: ${fmtVND(balanceDue)}`))
-                      : (o.paymentMethod === "COD" ? `Thu hộ COD: ${fmtVND(codToCollect)}` : `Chờ chuyển khoản: ${fmtVND(o.total)}`))
-                  }
-                </div>
-                `}
               </div>
-              ${o.note ? `<div style="color:var(--warn-text); font-size:13px; margin-top:2px;">Ghi chú: ${escapeHtml(o.note)}</div>` : ""}
-            </div>
-            </details>
-
-            <!-- Ô nhập nhanh mã vận đơn + Nút tự động nhận diện tra cứu -->
+<h4>Giao hàng</h4>
+<!-- Ô nhập nhanh mã vận đơn + Nút tự động nhận diện tra cứu -->
             <div class="tracking-row">
               <input type="text" id="trackInp_${escapeHtml(o.orderId)}" aria-label="Mã vận đơn đơn ${escapeHtml(o.orderId)}" class="input" value="${escapeHtml(o.trackingCode || "")}" placeholder="Mã vận đơn" oninput="updateTrackingBtnUi('${safeOrderId}', this.value); queueSaveOrderQuickFields('${safeOrderId}')" />
               <button type="button" id="trackBtn_${escapeHtml(o.orderId)}" class="track-lookup-btn" ${trackInfo.hasCode ? "" : "disabled"} onclick="openTrackingLookup('${safeOrderId}')">
@@ -5982,7 +5995,11 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
               <input type="number" id="shopShipInp_${escapeHtml(o.orderId)}" aria-label="Phí vận chuyển ${escapeHtml(o.orderId)}" class="input" style="max-width:115px;" min="0" step="1000" value="${o.shopShipFee !== null && o.shopShipFee !== undefined ? escapeHtml(o.shopShipFee) : ""}" placeholder="Phí ship" oninput="queueSaveOrderQuickFields('${safeOrderId}')" />
             </div>
 
-            <!-- Khối điều khiển cố định chống xô lệch trên điện thoại -->
+            ${o.status === "Đã xác nhận" || o.packingStatus === "picking" ? `<button type="button" class="btn btn-soft od-pack" onclick="packOrder('${safeOrderId}')">${o.packingStatus === "picking" ? "Mở phiên đóng gói" : "Đưa vào đóng gói"}</button>` : ""}
+<h4>Tiến trình</h4>
+${orderTimelineHtml(o)}
+${auditHtml}
+<!-- Khối điều khiển cố định chống xô lệch trên điện thoại -->
             <div class="order-controls-wrap">
               <div class="order-status-row">
                 <select aria-label="Trạng thái đơn hàng ${escapeHtml(o.orderId)}" class="select" ${pendingOrderStatusUpdates.has(String(o.orderId)) ? "disabled" : ""} onchange="changeOrderStatus('${safeOrderId}', this.value, this)">
@@ -6019,12 +6036,14 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
                 <button type="button" class="tool-icon danger" aria-label="Xóa đơn" title="Xóa đơn" ${["Đang giao", "Hoàn thành"].includes(String(o.status || "")) ? "disabled" : ""} onclick="deleteOrderWithConfirm('${safeOrderId}', this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
               </div>
             </div>
-            ${auditHtml}
-          </div>
+            
+          </div></div>
         `;
       }).join("");
 
       initCustomSelects(box);
+      const odPanel = box.querySelector(".order-card.open .od-body");
+      if (odPanel) odPanel.scrollTop = odScroll;
     }
 
     function renderTopProductsChart(validOrders) {
@@ -6079,9 +6098,8 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       }
 
       const maxUnits = ranked[0].units || 1;
-      const monthLabel = document.getElementById("orderMonthFilter")?.value
-        ? formatMonthLabel(document.getElementById("orderMonthFilter").value)
-        : "tất cả thời gian";
+      const monthValue = document.getElementById("orderMonthFilter")?.value;
+      const monthLabel = monthValue ? formatMonthLabel(monthValue) : "tất cả thời gian";
 
       const barsHtml = ranked.map((item, idx) => {
         const pct = Math.max(6, Math.round((item.units / maxUnits) * 100));
@@ -7065,7 +7083,8 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         if (!card) return;
         const details = card.querySelector(".order-secondary-details");
         if (details) details.open = true;
-        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.scrollIntoView({ block: "center" });
+        openOrderDetail(targetId);
         card.classList.add("order-deeplink-highlight");
         setTimeout(() => card.classList.remove("order-deeplink-highlight"), 2200);
       });
@@ -11987,280 +12006,234 @@ function drawAccents(cur){
 })();
 </script>
 <style>
-#trendBox .trend-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-#trendBox h3,.qv h3{font-family:"Lora",serif;font-size:15px;color:var(--primary)}
-.trend-total{font-size:22px;font-weight:700;color:var(--primary);margin-top:8px}
-.trend-sub{font-size:13px;color:var(--muted);margin-top:4px}
-#trendBox svg{width:100%;height:150px;display:block;margin-top:10px;overflow:visible}
-#trendBox .scope-switch{margin:0}
-#bulkBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 13px;margin-bottom:12px}
-#bulkBar.on{position:sticky;top:66px;z-index:17}
-#bulkBar label,.pick{display:inline-flex;gap:7px;align-items:center;font-size:13px;font-weight:600;cursor:pointer}
-#bulkBar input,.pick input{width:18px;height:18px;accent-color:var(--son)}
-#bulkBar .tg-select{width:190px}
-.order-stub{display:flex;flex-direction:column;gap:6px}
-.order-stub .row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
-.stub-total{color:var(--primary);font-size:15px;white-space:nowrap}
-.stub-items{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.stub-btns{display:flex;gap:6px;margin-left:auto}
-.steps{display:flex;flex-wrap:wrap;gap:4px}
-.step{font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;border:1px dashed var(--border);color:var(--muted)}
-.step.done{border-style:solid;background:var(--accent-soft);color:#2E5A36}
-.step.now{border-style:solid;background:var(--warn-bg);color:var(--warn-text)}
-.toast.act{display:flex;gap:12px;align-items:center;pointer-events:auto;bottom:calc(84px + env(safe-area-inset-bottom));z-index:8999}
-.toast.act.news{bottom:calc(150px + env(safe-area-inset-bottom))}
-.qv{position:fixed;inset:0;z-index:55;display:none;justify-content:flex-end;background:rgba(43,36,32,.22)}
-.qv.open{display:flex}
-.qv aside{width:min(400px,100%);height:100%;overflow-y:auto;padding:16px;padding-bottom:calc(24px + env(safe-area-inset-bottom));background:rgba(255,252,247,.94);backdrop-filter:var(--blur);box-shadow:var(--lift);display:flex;flex-direction:column;gap:12px;animation:qvIn .25s var(--ease)}
-.qv-head{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-16px;z-index:5;margin:-16px -16px 0;padding:14px 16px;background:#FFFCF7;border-bottom:1px solid var(--border)}
-.qv .order-card{margin:0;flex-shrink:0;display:flex;flex-direction:column;gap:12px;overflow:visible;overflow-wrap:anywhere}
-.qv-sec{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border);padding-top:10px;font-size:13px}
-.qv-sec h4{font-family:"Lora",serif;font-size:14px;color:var(--primary)}
-.qv-chips,.qv-edit{display:flex;flex-wrap:wrap;gap:6px}
-.qv-edit{justify-content:flex-end;gap:12px}
-@keyframes qvIn{from{transform:translateX(100%)}}
-@media(prefers-reduced-motion:reduce){.qv aside{animation:none}}
+body { padding-bottom:170px; }
+#tabOrders { padding-bottom:0; }
+#adminNavDock { left:0; right:0; bottom:calc(12px + env(safe-area-inset-bottom)); width:auto; height:64px; }
+.admin-dock { position:absolute; left:50%; bottom:0; transform:translateX(-50%); width:min(440px, calc(100% - 24px)); height:64px; display:grid; grid-auto-flow:column; grid-auto-columns:1fr; padding:5px; border-radius:999px; pointer-events:auto; background:rgba(255,252,247,.72); -webkit-backdrop-filter:blur(18px) saturate(1.8); backdrop-filter:blur(18px) saturate(1.8); border:1px solid #fff; box-shadow:0 10px 30px rgba(46,41,35,.2); transition:transform .3s ease, visibility .3s; }
+.dock-btn { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:0; border-radius:999px; background:none; font:inherit; font-size:11px; font-weight:600; color:var(--muted); cursor:pointer; min-width:0; white-space:nowrap; }
+.dock-btn svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.dock-btn.active { color:var(--son); background:rgba(var(--son-rgb),.12); }
+#adminNavDock .quick-order-fab { pointer-events:auto; bottom:76px; transition:bottom .3s ease; }
+.admin-notes-dock { bottom:calc(88px + env(safe-area-inset-bottom)); transition:bottom .3s ease; }
+body.dock-hidden .admin-dock { transform:translate(-50%, calc(100% + 40px)); visibility:hidden; }
+body.dock-hidden #adminNavDock .quick-order-fab { bottom:4px; }
+body.dock-hidden .admin-notes-dock { bottom:calc(16px + env(safe-area-inset-bottom)); }
+.ov-range { display:flex; gap:6px; margin-bottom:10px; }
+.ov-range button { flex:1; min-height:38px; border:1px solid var(--border); border-radius:999px; background:rgba(255,255,255,.5); font:inherit; font-size:13px; font-weight:600; cursor:pointer; color:var(--text); }
+.ov-range button[aria-pressed="true"] { background:var(--son); border-color:var(--son); color:#fff; }
+.ov-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-bottom:10px; }
+.ov-kpis .card { padding:12px; margin:0; }
+.ov-kpis b { display:block; font-size:19px; }
+.ov-kpis span, .ov-note { font-size:12px; color:var(--muted); }
+.ov-card { padding:14px; margin-bottom:10px; font-size:13px; }
+.ov-up { color:#3F7A4A; font-weight:600; }
+.ov-down { color:var(--danger); font-weight:600; }
+#ovChart svg { display:block; width:100%; height:auto; touch-action:pan-y; }
+.ov-row { display:flex; justify-content:space-between; gap:8px; margin-top:8px; }
+.ov-short { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+@media (prefers-reduced-motion:reduce) { .admin-dock, .admin-notes-dock, #adminNavDock .quick-order-fab { transition:none; } }
 </style>
 <script>
-(() => {
-const $ = id => document.getElementById(id), DAY = 864e5;
-const find = id => allOrders.find(o => String(o.orderId) === String(id));
-const make = (tag, cls, html) => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html || ""; return e; };
-const RANK = {"Chờ xác nhận":0,"Đã xác nhận":1,"Đang chuẩn bị":2,"Đang giao":3,"Hoàn thành":4};
-
-/* 1 + 2: xu hướng doanh thu và so với kỳ trước */
-let days = 30;
-const dayOf = ms => Math.floor((ms + 7 * 36e5) / DAY);
-function pct(now, prev, label) {
-  if (!prev) return `${label}: chưa có doanh thu để so sánh`;
-  const p = Math.round((now - prev) / prev * 100);
-  return `<span class="badge ${p < 0 ? "badge-danger" : "badge-ok"}">${p < 0 ? "Giảm" : "Tăng"} ${Math.abs(p)}%</span> ${label} (${fmtVND(prev)})`;
-}
-function renderTrend() {
-  let box = $("trendBox");
-  if (!box) { box = make("div", "card"); box.id = "trendBox"; $("topProductsChartBox").before(box); }
-  const by = {}, today = dayOf(Date.now());
-  allOrders.forEach(o => {
-    if (o.status !== "Hoàn thành" || isConsignmentOrder(o)) return;
-    const ms = parseVnDateMs(getOrderRevenueRecordedAt(o));
-    if (ms) by[dayOf(ms)] = (by[dayOf(ms)] || 0) + getOrderGross(o);
-  });
-  const sum = (a, b) => { let t = 0; for (let d = a; d <= b; d++) t += by[d] || 0; return t; };
-  const vals = Array.from({length: days}, (_, i) => by[today - days + 1 + i] || 0);
-  const total = sum(today - days + 1, today), max = Math.max(1, ...vals);
-  const pts = vals.map((v, i) => [i / (days - 1) * 600, 130 - v / max * 120]);
-  const line = pts.map(p => p.map(n => n.toFixed(1)).join(",")).join(" ");
-  const date = d => { const x = new Date(d * DAY); return `${x.getUTCDate()}/${x.getUTCMonth() + 1}`; };
-  const n = new Date(Date.now() + 7 * 36e5), y = n.getUTCFullYear(), m = n.getUTCMonth();
-  const start = Date.UTC(y, m, 1) / DAY, prevStart = Date.UTC(y, m - 1, 1) / DAY;
-  const prevEnd = Math.min(start - 1, prevStart + today - start);
-  box.innerHTML = `<div class="trend-head"><h3>Xu hướng doanh thu</h3><div class="scope-switch" role="group" aria-label="Khoảng thời gian">${[7,30,90].map(d => `<button type="button" data-days="${d}" aria-pressed="${d === days}">${d} ngày</button>`).join("")}</div></div>
-  <div class="trend-total">${fmtVND(total)}</div>
-  <div class="trend-sub">${pct(total, sum(today - 2 * days + 1, today - days), `so với ${days} ngày trước đó`)}</div>
-  <div class="trend-sub">${pct(sum(start, today), sum(prevStart, prevEnd), "tháng này so với cùng kỳ tháng trước")}</div>
-  <svg viewBox="0 0 600 132" preserveAspectRatio="none" role="img" aria-label="Doanh thu theo ngày">
-  <polygon points="0,130 ${line} 600,130" fill="rgba(181,72,47,.12)"/><polyline points="${line}" fill="none" stroke="#B5482F" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
-  ${vals.map((v, i) => `<rect x="${pts[i][0] - 300 / days}" y="0" width="${600 / days}" height="132" fill="transparent"><title>${date(today - days + 1 + i)}: ${fmtVND(v)}</title></rect>`).join("")}</svg>
-  <div class="trend-head trend-sub"><span>${date(today - days + 1)}</span><span>Đơn bán đã hoàn thành, theo ngày đặt</span><span>${date(today)}</span></div>`;
-  box.querySelectorAll("[data-days]").forEach(b => b.onclick = () => { days = +b.dataset.days; renderTrend(); });
-}
-
-/* 4: hoàn tác. Chờ 6 giây rồi mới gửi máy chủ, nên hoàn tác không đụng tới tồn kho */
-const send = window.changeOrderStatus;
-let pending = null;
-const undoBar = make("div", "toast act", `<span></span><button type="button" class="btn btn-soft btn-sm">Hoàn tác</button>`);
-document.body.append(undoBar);
-async function flush(now) {
-  if (!pending) return;
-  const job = pending; pending = null; clearTimeout(job.timer); undoBar.classList.remove("show");
-  for (const c of job.items) {
-    const o = find(c.id); if (!o) continue;
-    o.status = c.prev; pendingOrderStatusUpdates.delete(c.id);
-    const sent = send(c.id, job.status); if (now !== true) await sent;
-  }
-}
-function revert() {
-  if (!pending) return;
-  clearTimeout(pending.timer);
-  pending.items.forEach(c => { pendingOrderStatusUpdates.delete(c.id); const o = find(c.id); if (o) o.status = c.prev; });
-  pending = null; undoBar.classList.remove("show"); renderOrders(); showToast("Đã hoàn tác.");
-}
-function schedule(ids, status) {
-  flush();
-  const items = ids.map(String).filter(find).map(id => ({id, prev: find(id).status}));
-  if (!items.length) return;
-  items.forEach(c => { find(c.id).status = status; pendingOrderStatusUpdates.set(c.id, status); });
-  pending = {items, status, timer: setTimeout(flush, 6000)};
-  undoBar.firstChild.textContent = `${items.length > 1 ? items.length + " đơn" : "Đơn #" + items[0].id} → ${status}`;
-  undoBar.classList.add("show"); renderOrders();
-}
-undoBar.lastChild.onclick = revert;
-window.changeOrderStatus = (id, status) => schedule([id], status);
-addEventListener("pagehide", () => flush(true));
-addEventListener("beforeunload", e => { if (pending) { flush(true); e.preventDefault(); e.returnValue = ""; } });
-
-/* 3: chọn nhiều đơn */
-const picked = new Set();
-const bar = make("div", "card", `<label><input type="checkbox" id="bulkAll"> <span id="bulkCount"></span></label>
-<select id="bulkStatus" class="select" aria-label="Chuyển các đơn đã chọn sang"><option value="Đã xác nhận">Đã xác nhận</option><option value="Đang giao">Đang giao</option><option value="Hoàn thành">Hoàn thành</option><option value="Đã hủy">Đã hủy</option></select>
-<button type="button" class="btn btn-primary btn-sm" id="bulkApply">Áp dụng</button>`);
-bar.id = "bulkBar"; $("ordersList").before(bar); initCustomSelects(bar);
-const visible = () => [...$("ordersList").querySelectorAll(".order-stub")].map(c => c.dataset.orderId);
-function syncBar() {
-  const v = visible();
-  [...picked].forEach(id => { if (!v.includes(id)) picked.delete(id); });
-  $("bulkCount").textContent = picked.size ? `Đã chọn ${picked.size} đơn` : "Chọn tất cả";
-  $("bulkAll").checked = v.length > 0 && picked.size === v.length;
-  $("bulkApply").disabled = !picked.size; bar.classList.toggle("on", picked.size > 0);
-  $("ordersList").querySelectorAll(".pick input").forEach(i => i.checked = picked.has(i.value));
-}
-$("bulkAll").onchange = e => { picked.clear(); if (e.target.checked) visible().forEach(id => picked.add(id)); syncBar(); };
-$("bulkApply").onclick = async () => {
-  const status = $("bulkStatus").value;
-  if (status === "Đã hủy" && adminMe && adminMe.role !== "owner") return showToast("Tài khoản của bạn không có quyền hủy đơn.");
-  const ok = [...picked].filter(id => { const s = find(id)?.status; return status === "Đã hủy" ? s in RANK && s !== "Hoàn thành" : RANK[s] < RANK[status]; });
-  const skipped = picked.size - ok.length;
-  if (!ok.length) return showToast("Không có đơn nào chuyển được sang trạng thái này.");
-  if (!await showAdminConfirm(`Chuyển ${ok.length} đơn sang “${status}”?${skipped ? `\n${skipped} đơn không phù hợp sẽ được giữ nguyên.` : ""}`, {title: "Cập nhật nhiều đơn", confirmText: "Chuyển trạng thái", cancelText: "Để sau"})) return;
-  picked.clear(); schedule(ok, status);
-};
-
-/* 5: thẻ gọn bên ngoài, toàn bộ chi tiết và nút nằm trong ngăn "Xem" */
-const drawer = make("div", "qv", `<aside role="dialog" aria-modal="true" aria-label="Chi tiết đơn"></aside>`);
-document.body.append(drawer);
-let openId = null, fulls = new Map();
-const close = () => { closeAllCustomSelects(); closeAllOrderTemplateMenus(); openId = null; drawer.classList.remove("open"); };
-function renderDrawer() {
-  if (!openId) return;
-  const card = fulls.get(openId); if (!card) return close();
-  const panel = drawer.firstChild, top = panel.scrollTop;
-  const head = make("div", "qv-head", `<h3>Đơn #${escapeHtml(openId)}</h3><button type="button" class="mini-pill-btn">Đóng</button>`);
-  head.lastChild.onclick = close;
-  panel.replaceChildren(head, card); panel.scrollTop = top;
-}
-drawer.onclick = e => { if (e.target === drawer) close(); };
-addEventListener("keydown", e => { if (e.key === "Escape" && !document.querySelector(".modal-backdrop.open")) close(); });
-function openDrawer(id) {
-  openId = String(id);
-  if (!fulls.has(openId) && find(openId)) { resetOrderFiltersForAdminTask(); adminOrderTaskFilter = ""; setOrderScope(isConsignmentOrder(find(openId)) ? "consign" : "sale"); setOrderFilter("Tất cả"); }
-  renderDrawer(); if (openId) { drawer.classList.add("open"); drawer.firstChild.scrollTop = 0; }
-}
-/* Gom các khối có sẵn của thẻ thành từng mục, giữ nguyên nút và sự kiện */
-function arrange(card) {
-  const q = s => card.querySelector(s);
-  const section = (title, nodes) => {
-    nodes = nodes.filter(Boolean); if (!nodes.length) return;
-    const s = make("section", "qv-sec", `<h4>${title}</h4>`); s.append(...nodes); card.append(s);
+// Tổng quan: doanh thu = đơn bán đã "Hoàn thành", tính theo ngày tạo đơn (giống thẻ "Tháng hiện tại").
+let ovDays = 30;
+function renderOverview() {
+  const DAY = 86400000, dayOf = ms => Math.floor((ms + 7 * 3600000) / DAY), today = dayOf(Date.now());
+  const rows = allOrders.filter(o => !isConsignmentOrder(o)).map(o => ({ o, d: dayOf(parseVnDateMs(getOrderRevenueRecordedAt(o))) }));
+  const between = (a, b) => rows.filter(r => r.d >= a && r.d <= b);
+  const sum = list => list.reduce((t, r) => t + getOrderGross(r.o), 0);
+  const done = list => list.filter(r => r.o.status === "Hoàn thành");
+  const stat = list => {
+    const d = done(list), revenue = sum(d);
+    return { revenue, orders: list.filter(r => r.o.status !== "Đã hủy").length, avg: d.length ? revenue / d.length : 0, cancel: list.length ? (list.length - list.filter(r => r.o.status !== "Đã hủy").length) * 100 / list.length : 0 };
   };
-  const top = q(".card-top"), details = q(".order-secondary-details"), items = q(".order-items-box");
-  const rows = [...card.querySelectorAll(".cust-info-row")];
-  const money = items ? [...items.children].slice(-2).filter(n => !n.querySelector("button") && /Tiền hàng|Đã thanh toán|Còn |COD|Chờ chuyển/.test(n.textContent)) : [];
-  const note = items?.nextElementSibling;
-  const actions = q(".order-controls-wrap"), tools = q(".order-tools"), consign = q(".consign-actions");
-  const edit = [...card.querySelectorAll(".tool-icon")];
-  const chips = [...card.querySelectorAll(".tool-chip")];
-  const track = q(".tracking-row"), audit = q(".order-audit-details");
-  const editRow = make("div", "qv-edit"); editRow.append(...edit);
-  section("Xử lý đơn", [actions, editRow]);
-  section("Khách nhận", rows);
-  section("Sản phẩm", [items, note]);
-  section("Thanh toán", [...money, consign, chips.length ? Object.assign(make("div", "qv-chips"), {}) : null]);
-  card.querySelector(".qv-chips")?.append(...chips);
-  section("Giao hàng", [track]);
-  section("Lịch sử", [audit]);
-  details?.remove(); tools?.remove(); card.prepend(top);
-}
-function stub(o, id) {
-  const done = o.status === "Hoàn thành", cancelled = o.status === "Đã hủy", consign = isConsignmentOrder(o);
-  const paid = o.paymentMethod === "Đã thanh toán CK" || done;
-  const deposit = Number(o.depositAmount || 0), confirmed = String(o.depositConfirmed).toUpperCase() === "TRUE";
-  const rank = RANK[o.status] ?? 0;
-  const step = (text, state) => `<span class="step ${state}">${state === "done" ? "✓ " : ""}${text}</span>`;
-  const pay = paid ? ["Đã thanh toán", "done"] : deposit ? (confirmed ? ["Đã cọc", "now"] : ["Chờ cọc", "now"]) : o.paymentMethod === "COD" ? ["Thu COD", ""] : ["Chờ chuyển khoản", "now"];
-  const packed = String(o.packingStatus) === "packed" || rank >= 3;
-  const steps = cancelled ? `<span class="badge badge-danger">Đã hủy</span>` : [
-    step(rank >= 1 ? "Xác nhận" : "Chờ xác nhận", rank >= 1 ? "done" : "now"),
-    consign ? "" : step(...pay),
-    step(packed ? "Đóng gói" : "Chuẩn bị", packed ? "done" : rank >= 1 ? "now" : ""),
-    step(rank >= 4 ? "Đã giao" : rank === 3 ? "Đang giao" : "Giao hàng", rank >= 4 ? "done" : rank === 3 ? "now" : ""),
-    step("Hoàn thành", done ? "done" : "")].join("");
-  let items = [];
-  try { items = JSON.parse(o.itemsJson || "[]"); } catch (e) {}
-  const names = items.map(i => `${i.name || "Sản phẩm"} ×${i.qty || 1}`);
-  const due = deposit && confirmed ? Number(o.balanceDue ?? o.total - deposit) : Number(o.total || 0);
-  const money = consign ? `Còn ${fmtVND(getConsignmentTotals(id).balance)}` : paid || cancelled ? "" : deposit && !confirmed ? `Chờ cọc ${fmtVND(deposit)}` : `Còn thu ${fmtVND(due)}`;
-  const lots = getOrderLotStatusBadges(o);
-  const flags = cancelled || done ? "" : lots + (orderHasPreorderItems(o) && !lots ? `<span class="badge badge-warn">Đặt làm 1–3 tuần</span>` : "") + (o.note ? `<span class="badge badge-info">Có ghi chú</span>` : "");
-  const next = cancelled || done ? null : rank < 1 ? ["Đã xác nhận", "Xác nhận"] : rank < 3 ? ["Đang giao", "Giao hàng"] : ["Hoàn thành", "Hoàn thành"];
-  const el = make("div", "card order-stub", `<div class="row"><label class="pick"><input type="checkbox"> #${escapeHtml(id)}</label><span class="trend-sub">${escapeHtml(formatOrderCreatedAt(o.createdAt, id))}</span></div>
-  <div class="row"><strong>${escapeHtml(o.customerName)}${consign ? ` <span class="badge badge-info">Ký gửi</span>` : ""}</strong><strong class="stub-total">${fmtVND(consign ? getConsignmentGoodsValue(o) : o.total)}</strong></div>
-  <div class="row trend-sub"><span class="stub-items">${escapeHtml(names.join(", "))}</span><span>${money}</span></div>
-  <div class="steps" aria-label="Tiến trình đơn">${steps}</div>
-  <div class="row"><div class="steps">${flags}</div><div class="stub-btns">${next ? `<button type="button" class="btn btn-primary btn-sm" data-a="next">${next[1]}</button>` : ""}<button type="button" class="btn btn-soft btn-sm" data-a="view">Xem</button></div></div>`);
-  el.dataset.orderId = id;
-  const input = el.querySelector("input"); input.value = id;
-  input.onchange = () => { input.checked ? picked.add(id) : picked.delete(id); syncBar(); };
-  el.querySelector('[data-a="view"]').onclick = () => openDrawer(id);
-  el.querySelector('[data-a="next"]')?.addEventListener("click", () => schedule([id], next[0]));
-  return el;
-}
+  const delta = (now, before, lowerIsBetter) => {
+    if (!before) return '<span>Kỳ trước chưa có số liệu</span>';
+    const p = Math.round((now - before) * 100 / before);
+    if (!p) return '<span>Không đổi</span>';
+    return `<span class="${(p > 0) !== !!lowerIsBetter ? "ov-up" : "ov-down"}">${p > 0 ? "▲ Tăng" : "▼ Giảm"} ${Math.abs(p)}%</span>`;
+  };
+  const start = today - ovDays + 1, current = between(start, today), previous = between(start - ovDays, start - 1);
+  const c = stat(current), p = stat(previous);
+  document.querySelectorAll(".ov-range button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.days) === ovDays)));
+  const kpi = (label, value, change) => `<div class="card"><span>${label}</span><b>${value}</b>${change}</div>`;
+  document.getElementById("ovKpis").innerHTML =
+    kpi("Doanh thu", fmtVND(c.revenue), delta(c.revenue, p.revenue)) +
+    kpi("Số đơn (không tính hủy)", c.orders, delta(c.orders, p.orders)) +
+    kpi("Trung bình mỗi đơn hoàn thành", fmtVND(Math.round(c.avg)), delta(c.avg, p.avg)) +
+    kpi("Tỷ lệ hủy", Math.round(c.cancel) + "%", delta(c.cancel, p.cancel, true));
 
-const render = window.renderOrders;
-window.renderOrders = function () {
-  render.apply(this, arguments);
-  fulls = new Map();
-  $("ordersList").querySelectorAll(".order-card").forEach(card => {
-    const id = card.dataset.orderId, o = find(id);
-    card.replaceWith(stub(o, id)); arrange(card); fulls.set(id, card);
+  // Biểu đồ: theo ngày, riêng 90 ngày gộp theo tuần cho dễ đọc
+  const step = ovDays > 30 ? 7 : 1, n = Math.ceil(ovDays / step);
+  const series = shift => Array.from({ length: n }, (_, i) => {
+    const end = today - shift - (n - 1 - i) * step;
+    return { end, v: sum(done(between(Math.max(end - step + 1, start - shift), end))) };
   });
-  syncBar(); renderTrend(); renderDrawer();
-};
+  const now = series(0), old = series(ovDays), max = Math.max(1, ...now.map(x => x.v), ...old.map(x => x.v));
+  const X = i => 8 + i * 344 / (n - 1), Y = v => 130 - v * 118 / max;
+  const line = list => list.map((x, i) => `${X(i)},${Y(x.v)}`).join(" ");
+  const date = d => { const t = new Date(d * DAY); return `${t.getUTCDate()}/${t.getUTCMonth() + 1}`; };
+  const read = i => `${step > 1 ? "Tuần đến " : ""}${date(now[i].end)}: ${fmtVND(now[i].v)} (kỳ trước ${fmtVND(old[i].v)})`;
+  const box = document.getElementById("ovChart");
+  box.innerHTML = `<div class="ov-note">Cao nhất trên trục: ${fmtVND(max)}</div>
+    <svg viewBox="0 0 360 150" role="img" aria-label="Doanh thu ${ovDays} ngày so với kỳ trước">
+      <path d="M8 12H352M8 71H352M8 130H352" stroke="currentColor" opacity=".12"/>
+      <polygon points="8,130 ${line(now)} 352,130" fill="var(--son)" opacity=".12"/>
+      <polyline points="${line(old)}" fill="none" stroke="currentColor" opacity=".35" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <polyline points="${line(now)}" fill="none" stroke="var(--son)" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle id="ovDot" r="4" cx="${X(n - 1)}" cy="${Y(now[n - 1].v)}" fill="var(--son)"/>
+      <text x="8" y="146" font-size="10" fill="currentColor">${date(now[0].end)}</text><text x="352" y="146" font-size="10" fill="currentColor" text-anchor="end">${date(today)}</text>
+    </svg><div id="ovRead">${read(n - 1)}</div><div class="ov-note">Nét liền: kỳ này. Nét đứt: kỳ trước. Chạm vào biểu đồ để xem từng mốc.</div>`;
+  const svg = box.querySelector("svg");
+  svg.onpointermove = svg.onpointerdown = e => {
+    const r = svg.getBoundingClientRect();
+    const i = Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) * 360 / r.width - 8) * (n - 1) / 344)));
+    document.getElementById("ovRead").textContent = read(i);
+    const dot = document.getElementById("ovDot"); dot.setAttribute("cx", X(i)); dot.setAttribute("cy", Y(now[i].v));
+  };
 
-/* 6: báo đơn mới, bật tắt trong Cài đặt (lưu riêng từng thiết bị) */
-const NKEY = "adminNotifyNewOrder";
-const pref = () => { try { return localStorage.getItem(NKEY); } catch (e) { return null; } };
-function syncNotify() {
-  const on = pref() === "1", blocked = window.Notification?.permission === "denied";
-  $("notifyBadge").textContent = on ? "Đang bật" : "Đang tắt";
-  $("notifyBadge").className = `badge ${on ? "badge-ok" : "badge-hidden"}`;
-  $("notifyBtn").textContent = on ? "Tắt thông báo" : "Bật thông báo";
-  $("notifyHint").textContent = !window.Notification ? "Trình duyệt này không hỗ trợ thông báo hệ thống; đơn mới vẫn hiện trong trang." : blocked ? "Trình duyệt đang chặn thông báo. Hãy cho phép trong cài đặt của trang." : "";
+  // Tháng này so với cùng số ngày của tháng trước
+  const t = new Date(today * DAY), y = t.getUTCFullYear(), m = t.getUTCMonth(), dd = t.getUTCDate();
+  const idx = (mm, day) => Date.UTC(y, mm, day) / DAY;
+  const thisM = sum(done(between(idx(m, 1), today)));
+  const lastM = sum(done(between(idx(m - 1, 1), Math.min(idx(m - 1, dd), idx(m, 0)))));
+  document.getElementById("ovMonth").innerHTML = `<strong>Tháng ${m + 1} so với tháng trước</strong>
+    <div class="ov-row"><span>Từ ngày 1 đến ${dd}/${m + 1}</span><b>${fmtVND(thisM)}</b></div>
+    <div class="ov-row"><span>Cùng kỳ tháng trước</span><b>${fmtVND(lastM)}</b></div>
+    <div class="ov-row">${delta(thisM, lastM)}<span>Chênh lệch ${thisM >= lastM ? "+" : "−"}${fmtVND(Math.abs(thisM - lastM))}</span></div>`;
+
+  // Khách mới / quay lại (nhận theo số điện thoại)
+  const key = r => String(r.o.phone || "").replace(/\D/g, "").replace(/^84/, "0");
+  const buyers = new Set(current.filter(r => r.o.status !== "Đã hủy").map(key).filter(Boolean));
+  const before = new Set(rows.filter(r => r.d < start && r.o.status !== "Đã hủy").map(key));
+  const back = [...buyers].filter(k => before.has(k)).length;
+  document.getElementById("ovMix").innerHTML = `<strong>Khách hàng trong ${ovDays} ngày</strong>
+    <div class="ov-row"><span>Khách mới</span><b>${buyers.size - back}</b></div>
+    <div class="ov-row"><span>Khách quay lại</span><b>${back}</b></div>`;
+
 }
-$("notifyBtn").onclick = async () => {
-  const turnOn = pref() !== "1";
-  if (turnOn && window.Notification?.permission === "default") await Notification.requestPermission();
-  try { localStorage.setItem(NKEY, turnOn ? "1" : "0"); } catch (e) {}
-  syncNotify(); showToast(turnOn ? "Đã bật thông báo đơn mới." : "Đã tắt thông báo đơn mới.");
-};
-syncNotify();
-let known = null, fresh = [];
+document.querySelectorAll(".ov-range button").forEach(b => b.onclick = () => { ovDays = Number(b.dataset.days); renderOverview(); });
 
-const news = make("div", "toast act news", `<span></span><button type="button" class="btn btn-primary btn-sm">Xem</button><button type="button" class="btn btn-soft btn-sm">Đóng</button>`);
-document.body.append(news);
-const hideNews = () => { fresh = []; news.classList.remove("show"); };
-news.children[1].onclick = () => { const id = fresh.at(-1); hideNews(); switchTab("orders"); openDrawer(id); };
-news.children[2].onclick = hideNews;
-const apply = window.applyAllData;
-window.applyAllData = function (data) {
-  apply.apply(this, arguments);
-  const ids = allOrders.map(o => String(o.orderId));
-  if (known) {
-    const added = ids.filter(id => !known.has(id));
-    if (added.length && pref() !== "0") {
-      fresh.push(...added);
-      const text = fresh.length > 1 ? `Có ${fresh.length} đơn mới` : `Đơn mới #${fresh[0]}`;
-      news.firstChild.textContent = text; news.classList.add("show");
-      if (pref() === "1" && window.Notification?.permission === "granted" && document.hidden) try { new Notification(text); } catch (e) {}
-    }
-  } else known = new Set();
-  ids.forEach(id => known.add(id));
-};
-/* Vẫn kiểm tra đơn khi tab đang ẩn (trình duyệt có thể làm chậm nhịp này) */
-setInterval(() => {
-  if (document.hidden && pref() === "1" && window.Notification?.permission === "granted" && $("refreshBtn").style.display !== "none" && !isAdminBusy()) loadAllData("auto");
-}, AUTO_EVERY_MS);
-if (allOrders.length) { known = new Set(allOrders.map(o => String(o.orderId))); renderOrders(); }
+// Dock: cuộn xuống nội dung thì ẩn, cuộn ngược lại thì hiện
+(() => {
+  let last = scrollY;
+  addEventListener("scroll", () => {
+    const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight));
+    if (Math.abs(y - last) < 8 && y > 60) return;
+    const searching = document.getElementById("adminNavDock").classList.contains("search-open");
+    document.body.classList.toggle("dock-hidden", y > last && y > 60 && !searching);
+    last = y;
+  }, { passive:true });
 })();
+</script>
+<style>
+#adminNavDock .admin-dock { transition:transform .3s ease, visibility .3s, left .35s ease, width .35s ease; }
+body.dock-plus .admin-dock { left:calc(50% - 32px); width:min(440px, calc(100% - 90px)); }
+body.dock-plus .dock-btn { font-size:10px; }
+body.dock-plus #adminNavDock .quick-order-fab { right:auto; left:calc(50% + min(220px, 50% - 45px) - 24px); bottom:3px; animation:odPlus .35s ease; }
+@keyframes odPlus { from { opacity:0; transform:translateX(24px) scale(.6); } }
+html #ordersList { display:flex; flex-direction:column; gap:6px; }
+html #ordersList .order-card { position:static !important; z-index:auto !important; padding:0 !important; margin:0; background:none !important; border:0 !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; transform:none !important; }
+.od-row { display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"ava who total" "ava tags tags"; gap:4px 10px; align-items:center; width:100%; padding:11px 12px; border:1px solid #fff; border-radius:16px; background:rgba(255,255,255,.62); font:inherit; color:var(--text); text-align:left; cursor:pointer; }
+.od-ava { grid-area:ava; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:700; color:var(--son); background:rgba(var(--son-rgb),.12); }
+.od-who { grid-area:who; display:flex; flex-direction:column; min-width:0; }
+.od-who strong, .od-who small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.od-who strong { font-size:14px; }
+.od-who small { font-size:11px; color:var(--muted); }
+.od-tags { grid-area:tags; display:flex; flex-wrap:wrap; gap:5px; }
+.od-total { grid-area:total; align-self:start; font-size:14px; white-space:nowrap; }
+@media (min-width:720px) { .od-row { grid-template-columns:auto minmax(0,1fr) 250px 120px; grid-template-areas:"ava who tags total"; } .od-total { align-self:center; text-align:right; } }
+.od-body, .od-backdrop { display:none; }
+.order-card.open .od-backdrop { display:block; position:fixed; inset:0; z-index:50; background:rgba(46,41,35,.35); }
+.order-card.open .od-body { display:block; position:fixed; z-index:51; left:0; right:0; bottom:0; max-height:90vh; max-height:90dvh; overflow-y:auto; overscroll-behavior:contain; padding:16px 16px calc(24px + env(safe-area-inset-bottom)); border-radius:24px 24px 0 0; background:var(--tone, #F8F4EE); box-shadow:0 -10px 40px rgba(46,41,35,.25); }
+@media (min-width:720px) { .order-card.open .od-body { left:auto; top:12px; right:12px; bottom:12px; width:440px; max-height:none; border-radius:22px; } }
+.od-close { float:right; width:36px; height:36px; margin:0 0 8px 8px; border:0; border-radius:50%; background:rgba(var(--son-rgb),.1); color:var(--text); font-size:15px; cursor:pointer; }
+body.od-open { overflow:hidden; }
+@media (prefers-reduced-motion:reduce) { #adminNavDock .admin-dock { transition:none; } body.dock-plus #adminNavDock .quick-order-fab { animation:none; } }
+</style>
+<script>
+var openOrderId = "";
+function openOrderDetail(id) {
+  closeOrderDetail();
+  const card = [...document.querySelectorAll("#ordersList .order-card")].find(el => el.dataset.orderId === String(id));
+  if (!card) return;
+  openOrderId = String(id);
+  card.classList.add("open");
+  const details = card.querySelector(".order-secondary-details");
+  if (details) details.open = true;
+  document.body.classList.add("od-open");
+  card.querySelector(".od-body").scrollTop = 0;
+  card.querySelector(".od-close").focus({ preventScroll:true });
+}
+function closeOrderDetail() {
+  openOrderId = "";
+  document.querySelectorAll("#ordersList .order-card.open").forEach(c => c.classList.remove("open"));
+  document.body.classList.remove("od-open");
+}
+addEventListener("keydown", e => { if (e.key === "Escape" && openOrderId && !document.querySelector(".modal-backdrop.open")) closeOrderDetail(); });
+</script>
+<style>
+.ord-view { max-width:420px; }
+.ord-stats { margin-top:14px; }
+.ord-stats > summary { cursor:pointer; font-weight:600; font-size:14px; padding:10px 2px; }
+.od-head h3 { font-family:"Lora",serif; font-size:21px; }
+.od-body h4 { margin:18px 0 8px; font-size:13px; color:var(--muted); }
+.od-head .od-tags { margin-top:10px; }
+.od-body .order-items-box { margin:0; }
+.od-sec { display:flex; flex-direction:column; gap:6px; font-size:13px; }
+.od-pack { width:100%; margin-top:8px; }
+.od-steps { list-style:none; }
+.od-steps li { position:relative; padding:0 0 16px 28px; font-size:14px; }
+.od-steps li::before { content:""; position:absolute; left:3px; top:3px; width:14px; height:14px; border-radius:50%; border:2px solid var(--border); background:var(--tone,#F8F4EE); z-index:1; }
+.od-steps li:not(:last-child)::after { content:""; position:absolute; left:9px; top:17px; bottom:-3px; width:2px; background:var(--border); }
+.od-steps li.done::before { background:var(--son); border-color:var(--son); }
+.od-steps li.done:not(:last-child)::after { background:rgba(var(--son-rgb),.45); }
+.od-steps li.now::before { box-shadow:0 0 0 5px rgba(var(--son-rgb),.18); }
+.od-steps li.now strong { color:var(--son); }
+.od-steps li:not(.done) strong { font-weight:400; color:var(--muted); }
+.od-steps small { display:block; font-size:12px; color:var(--muted); }
+html #ordersList .od-body .order-controls-wrap { position:sticky; bottom:calc(-24px - env(safe-area-inset-bottom)); z-index:5; margin:16px -16px calc(-24px - env(safe-area-inset-bottom)); padding:12px 16px calc(14px + env(safe-area-inset-bottom)); background:var(--tone,#F8F4EE); border-top:1px solid var(--border); }
+html #ordersList .od-body .order-controls-wrap :is(.tg-select-menu,.order-more-menu) { top:auto !important; bottom:calc(100% + 8px) !important; }
+</style>
+<script>
+function setOrderView(view) {
+  const pack = view === "pack";
+  document.getElementById("ordPackView").hidden = !pack;
+  document.getElementById("ordListView").hidden = pack;
+  document.querySelectorAll(".ord-view button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+  if (pack) renderPackingTab(); else if (allOrders.length) renderOrders();
+}
+function packOrder(id) {
+  const order = allOrders.find(o => String(o.orderId) === String(id));
+  if (order && order.packingStatus !== "picking") packingSelectedOrderIds.add(String(id));
+  closeOrderDetail();
+  setOrderView("pack");
+  scrollTo(0, 0);
+}
+// Các bước của đơn, lấy giờ và người làm từ lịch sử thao tác (nếu còn lưu)
+function orderTimelineHtml(o) {
+  const status = String(o.status || "");
+  const log = to => allAuditLogs.find(l => String(l.entityId) === String(o.orderId) && l.action === "update_order_status" && String(l.details || "").includes("to=" + to));
+  const when = (raw, l) => [formatVnDateDisplay(raw || l?.createdAt || ""), l?.actor].filter(Boolean).join(" · ");
+  const rank = { "Đã xác nhận":1, "Đang chuẩn bị":1, "Đang giao":3, "Hoàn thành":4 }[status] || 0;
+  const packed = o.packingStatus === "packed" || rank >= 3;
+  let steps = [
+    ["Đặt đơn", true, formatOrderCreatedAt(o.createdAt, o.orderId)],
+    ["Xác nhận", rank >= 1, when("", log("Đã xác nhận"))],
+    [o.packingStatus === "picking" ? "Đang lấy hàng" : "Đóng gói", packed, when(o.packingCompletedAt)],
+    ["Đang giao", rank >= 3, [when("", log("Đang giao")), o.trackingCode].filter(Boolean).join(" · ")],
+    ["Hoàn thành", rank >= 4, when(o.completedAt, log("Hoàn thành"))]
+  ];
+  if (status === "Đã hủy") steps = [steps[0], ["Đã hủy", true, when("", log("Đã hủy"))]];
+  const current = steps.map(x => x[1]).lastIndexOf(true);
+  return `<ol class="od-steps">${steps.map(([name, done, info], i) => `<li class="${done ? "done" : ""} ${i === current ? "now" : ""}"><strong>${name}</strong><small>${done ? escapeHtml(info || "") : (i === current + 1 ? "Bước tiếp theo" : "")}</small></li>`).join("")}</ol>`;
+}
+// Cập nhật số đơn đang chờ đóng gói trên nút chuyển chế độ
+const basePackingRender = renderPackingTab;
+renderPackingTab = function () {
+  basePackingRender();
+  const n = allOrders.filter(o => o.packingStatus === "picking" || (o.status === "Đã xác nhận" && !String(o.packingSessionId || "").trim())).length;
+  document.getElementById("packCount").textContent = n ? `(${n})` : "";
+};
 </script>
 </body>
 </html>
