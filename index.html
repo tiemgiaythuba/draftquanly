@@ -923,6 +923,7 @@ html[data-theme=dark] body :is(.ord-view,.ov-range,.set-view,.scope-switch,#prod
 html[data-theme=dark] body .order-items-box, html[data-theme=dark] body input::placeholder, html[data-theme=dark] body textarea::placeholder{color:var(--muted)}
 html[data-theme=dark] ::selection{background:rgba(var(--son-rgb),.55);color:#fff}
 @media print{html[data-theme=dark]{filter:none}}
+#themeBtn .i-sun,html[data-theme=dark] #themeBtn .i-moon{display:none}html[data-theme=dark] #themeBtn .i-sun{display:block}
 .theme-pick{display:flex;gap:8px}.theme-pick button{flex:1;min-height:44px;border-radius:12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--text);background:transparent;border:1px solid var(--border)}
 html body .theme-pick button[aria-pressed=true]{background:var(--son)!important;color:#fff}
 </style></head>
@@ -940,6 +941,7 @@ html body .theme-pick button[aria-pressed=true]{background:var(--son)!important;
     </div>
     <div id="adminLoadStatus" class="admin-load-status is-loading" role="status" aria-live="polite" hidden></div>
     <div class="topbar-actions">
+      <button type="button" id="themeBtn" class="hd-btn authed-only" aria-label="Chuyển giao diện sáng/tối" title="Chuyển sáng/tối" onclick="setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></button>
       <button type="button" id="bellBtn" class="hd-btn authed-only" aria-label="Thông báo" aria-expanded="false" aria-controls="bellMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Zm4 5h4"/></svg><span id="bellCount" hidden></span></button>
       <button type="button" id="accountBtn" class="hd-btn hd-user" title="Tài khoản" aria-label="Tài khoản" aria-expanded="false" aria-controls="accountMenu" onclick="toggleAccountMenu()">
         <span class="hd-ava" id="hdAva">?</span><span class="hd-name"><strong id="hdName">Tài khoản</strong><small id="hdRole"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -3615,7 +3617,7 @@ html body .theme-pick button[aria-pressed=true]{background:var(--son)!important;
       form.addEventListener("submit", async e => {
         e.preventDefault();
         const account = { name: form.elements.namedItem("name").value, user: form.user.value, password: form.password.value };
-        if (await send({ action: "save_account", account })) { form.reset(); showToast("Đã lưu tài khoản"); }
+        if (await send({ action: "save_account", account })) { form.reset(); window.closeSettingWindow?.();showToast("Đã lưu tài khoản"); }
       });
       document.getElementById("navSettings").addEventListener("click", () => send({ action: "list_accounts" }));
       if (loadAdminTab() === "settings") send({ action: "list_accounts" });
@@ -4525,6 +4527,7 @@ html body .theme-pick button[aria-pressed=true]{background:var(--son)!important;
       const dock = document.getElementById('adminNotesDock');
       if (!event.isTrusted || !dock?.classList.contains('open')) return;
       if (event.target.closest?.('#adminNotesDock, #adminConfirmModal, #adminNoteErrorLayer, #adminRemindersLayer, #dtPicker, .modal-backdrop.open')) return;
+      if (matchMedia('(min-width:1000px)').matches) { if (type === 'click') closeAdminNotes(); return; }
       event.stopImmediatePropagation();
       if (type !== 'pointerdown') event.preventDefault();
       if (type === 'click') closeAdminNotes();
@@ -9484,7 +9487,7 @@ ${auditHtml}
         });
         promoConfigState = { enabled, label, percent, startAt, endAt, mode };
         updatePromoPolicyPreview();
-        showToast("Đã lưu cấu hình ưu đãi toàn tiệm");
+        window.closeSettingWindow?.();showToast("Đã lưu cấu hình ưu đãi toàn tiệm");
       } catch (err) {
         showToast("Lỗi lưu ưu đãi: " + err.message);
       } finally {
@@ -9520,7 +9523,7 @@ ${auditHtml}
           LOYALTY_DISCOUNT_VALUE: loyaltyDiscountValue,
           LOYALTY_VALID_DAYS: loyaltyValidDays
         });
-        showToast("Đã lưu cấu hình Voucher & Tri ân. Mã mới chỉ sinh cho đơn hoàn thành sau thời điểm bật.");
+        window.closeSettingWindow?.();showToast("Đã lưu cấu hình Voucher & Tri ân. Mã mới chỉ sinh cho đơn hoàn thành sau thời điểm bật.");
       } catch (err) {
         showToast("Lỗi lưu cấu hình voucher: " + err.message);
       } finally {
@@ -9821,7 +9824,7 @@ ${auditHtml}
           bankAccountNo: document.getElementById("bankAccountNoInput").value.trim(),
           bankAccountName: document.getElementById("bankAccountNameInput").value.trim().toUpperCase()
         });
-        showToast("Đã lưu thông tin nhận VietQR");
+        window.closeSettingWindow?.();showToast("Đã lưu thông tin nhận VietQR");
       } catch (err) {
         showToast("Lỗi lưu VietQR: " + err.message);
       } finally {
@@ -9837,7 +9840,7 @@ ${auditHtml}
       btn.disabled = true; btn.textContent = "Đang lưu...";
       try {
         await callApi({ action: "save_settings", zaloGroupLink, zaloGroupQrUrl, zaloCommunityConfig: { zaloGroupLink, zaloGroupQrUrl } });
-        showToast("Đã lưu cấu hình nhóm Zalo");
+        window.closeSettingWindow?.();showToast("Đã lưu cấu hình nhóm Zalo");
         updateZaloQrPreview(zaloGroupQrUrl);
       } catch (err) { showToast("Lỗi lưu cấu hình Zalo: " + err.message); }
       finally { btn.disabled = false; btn.textContent = "Lưu cấu hình nhóm Zalo"; }
@@ -9862,7 +9865,7 @@ ${auditHtml}
         lowStockThreshold = value;
         renderAdminActionList();
         renderProducts();
-        showToast(value === 0 ? "Đã tắt cảnh báo tồn thấp" : `Đã lưu ngưỡng tồn thấp: ${value}`);
+        window.closeSettingWindow?.();showToast(value === 0 ? "Đã tắt cảnh báo tồn thấp" : `Đã lưu ngưỡng tồn thấp: ${value}`);
       } catch (err) { showToast("Lỗi lưu ngưỡng tồn thấp: " + err.message); }
       finally { btn.disabled = false; btn.textContent = "Lưu ngưỡng cảnh báo"; }
     }
@@ -9880,7 +9883,7 @@ ${auditHtml}
           telegramBotToken,
           telegramChatId
         });
-        showToast("Đã lưu cấu hình Telegram Bot");
+        window.closeSettingWindow?.();showToast("Đã lưu cấu hình Telegram Bot");
       } catch (err) {
         showToast("Lỗi lưu Telegram: " + err.message);
       } finally {
@@ -9974,7 +9977,7 @@ ${auditHtml}
         });
         shippingPolicyState = { customerShipFee, freeshipEnabled, freeshipMinOrder: freeshipThreshold, freeshipKit };
         updateCustomerShipPolicyPreview();
-        showToast("Đã lưu chính sách phí ship & freeship");
+        window.closeSettingWindow?.();showToast("Đã lưu chính sách phí ship & freeship");
       } catch (err) {
         showToast("Lỗi lưu chính sách ship: " + err.message);
       } finally {
@@ -9992,7 +9995,7 @@ ${auditHtml}
         await callApi({ action: "save_settings", shopShipCost: val });
         shopShipCost = val;
         renderOrders();
-        showToast("Đã lưu phí ship thực tế của tiệm");
+        window.closeSettingWindow?.();showToast("Đã lưu phí ship thực tế của tiệm");
       } catch (err) {
         showToast("Lỗi lưu phí ship: " + err.message);
       } finally {
@@ -10008,7 +10011,7 @@ ${auditHtml}
       btn.textContent = "Đang lưu...";
       try {
         await callApi({ action: "save_settings", notifyEmail: email });
-        showToast("Đã lưu email nhận thông báo");
+        window.closeSettingWindow?.();showToast("Đã lưu email nhận thông báo");
       } catch (err) {
         showToast("Lỗi lưu email: " + err.message);
       } finally {
@@ -10069,7 +10072,7 @@ ${auditHtml}
         const res = await callApi({ action: "save_settings", geminiApiKey: keyVal });
         document.getElementById("geminiKeyInput").value = "";
         if (res.geminiKeyInfo) updateKeyBadgeUi(res.geminiKeyInfo);
-        showToast("Đã lưu Gemini API Key mới");
+        window.closeSettingWindow?.();showToast("Đã lưu Gemini API Key mới");
       } catch (err) {
         showToast("Lỗi lưu Key: " + err.message);
       } finally {
@@ -10089,7 +10092,7 @@ ${auditHtml}
       try {
         await callApi({ action: "save_settings", aiEnabled: next });
         updateAiToggleUi(next);
-        showToast(next ? "Đã bật trợ lý AI" : "Đã tắt trợ lý AI");
+        window.closeSettingWindow?.();showToast(next ? "Đã bật trợ lý AI" : "Đã tắt trợ lý AI");
       } catch (err) {
         showToast("Lỗi đổi chế độ AI: " + err.message);
       } finally {
@@ -12388,7 +12391,7 @@ function fxLoad(list){
 async function fxSave(){
   const list=[...document.querySelectorAll('#fxRows .fx-row')].map(fxRead);
   if(list.some(e=>e.on&&!(e.from&&e.to&&e.from<e.to)))return showToast('Dịp đang bật cần giờ bắt đầu và kết thúc hợp lệ');
-  try{const r=await callApi({action:'save_settings',holidayEffects:list});if(!r||r.ok===false)throw new Error(r?.error);fxTheme(list);showToast('Đã lưu hiệu ứng');}
+  try{const r=await callApi({action:'save_settings',holidayEffects:list});if(!r||r.ok===false)throw new Error(r?.error);fxTheme(list);window.closeSettingWindow?.();showToast('Đã lưu hiệu ứng');}
   catch(err){showToast(err.message||'Chưa lưu được, thử lại nhé');}
 }
 </script>
@@ -12419,7 +12422,7 @@ function drawTones(cur){
   }));
 }
 async function saveShopUi(patch,done){
-  try{const r=await callApi({action:'save_settings',shopUi:patch});if(!r||r.ok===false)throw new Error(r?.error);showToast(done);return true;}
+  try{const r=await callApi({action:'save_settings',shopUi:patch});if(!r||r.ok===false)throw new Error(r?.error);window.closeSettingWindow?.();showToast(done);return true;}
   catch(err){showToast(err.message||'Chưa lưu được, thử lại nhé');return false;}
 }
 var pendAccent,pendTone;
@@ -12434,7 +12437,7 @@ async function saveLook(btn){
     drawAccents(curAccent);
     pendAccent=pendTone=null;fxTheme();
     const holiday=(window.fxList||[]).some(x=>x.on&&Date.parse(x.from+':00+07:00')<=Date.now()&&Date.now()<Date.parse(x.to+':00+07:00')&&(x.accent||x.tone));
-    showToast(holiday?'Đã lưu. Đang có màu dịp lễ nên màu mới hiện sau khi hết lễ':'Đã lưu giao diện');
+    window.closeSettingWindow?.();showToast(holiday?'Đã lưu. Đang có màu dịp lễ nên màu mới hiện sau khi hết lễ':'Đã lưu giao diện');
   }catch(e){showToast(e.message||'Chưa lưu được, thử lại nhé');}
   btn.disabled=false;
 }
@@ -13395,7 +13398,7 @@ var ids={lgClear:'c',lgBlur:'b',lgBend:'r'};
 function paint(){for(var i in ids){var e=document.getElementById(i);if(!e)continue;e.style.setProperty('--p',(e.value-e.min)/(e.max-e.min)*100+'%');document.getElementById(i+'O').textContent=e.value+(i==='lgClear'?'%':'px')}}
 function sync(){for(var i in ids){var e=document.getElementById(i);if(e)e.value=v[ids[i]]}paint()}
 document.addEventListener('input',function(e){var k=ids[e.target.id];if(k){v[k]=+e.target.value;paint();apply()}});
-document.addEventListener('click',function(e){if(e.target.id==='lgReset'){v=Object.assign({},d);sync();apply()}if(e.target.id==='lgSave'){apply(true);showToast('Đã lưu')}});
+document.addEventListener('click',function(e){if(e.target.id==='lgReset'){v=Object.assign({},d);sync();apply()}if(e.target.id==='lgSave'){apply(true);window.closeSettingWindow?.();showToast('Đã lưu')}});
 sync();apply();
 })();
 </script>
@@ -13535,6 +13538,7 @@ html body .modal-scroll .sticky-foot{bottom:-18px;margin:0 -18px -18px;padding:2
  /* Bấm ra ngoài cửa sổ thiết lập: chỉ đóng, không bấm xuyên xuống dưới */
  addEventListener('click',e=>{
   const c=$('#tabSettings .set-card.open');
+  if(matchMedia('(min-width:1000px)').matches)return;
   if(!c||!e.target.isConnected||c.contains(e.target)||e.target.closest('.tg-select-menu,.modal-backdrop,#dtPicker,.toast'))return;
   e.preventDefault();e.stopImmediatePropagation();c.querySelector('.set-close')?.click();
  },true);
