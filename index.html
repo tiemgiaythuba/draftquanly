@@ -735,6 +735,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
         </div>
       </div>
       <div class="header-actions">
+        <button type="button" class="header-icon-btn" id="favHeaderBtn" aria-label="Mẫu yêu thích" title="Mẫu yêu thích" aria-pressed="false" onclick="toggleFavoriteView()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-8-4.7-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.3-8 11-8 11z"/></svg></button>
         <button type="button" class="header-icon-btn" id="aiToggleBtn" onclick="toggleAiChat()" title="Mở tư vấn AI" aria-label="Mở tư vấn AI">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"></path></svg>
         </button>
@@ -745,7 +746,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
       <div class="more">
           <button type="button" class="header-icon-btn" id="moreBtn" aria-label="Thêm tùy chọn" aria-expanded="false" aria-controls="moreMenu">⋯</button>
           <div class="more-menu" id="moreMenu" hidden>
-            <button type="button" class="header-icon-btn" id="favHeaderBtn" aria-label="Mẫu yêu thích" title="Mẫu yêu thích" aria-pressed="false" onclick="toggleFavoriteView()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-8-4.7-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.3-8 11-8 11z"/></svg></button>
+            
             <button type="button" id="orderLookupHeaderBtn" onclick="openLookupOrderModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Tra cứu đơn hàng</span></button>
             <button type="button" id="feedbackHeaderBtn" onclick="openFeedbackPanel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.7c0 5.2-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg><span>Đánh giá của khách</span></button>
             <button type="button" id="buyerGuideInfoBtn" onclick="openBuyerGuide(document.getElementById('moreBtn'))" aria-haspopup="dialog" aria-controls="buyerGuideBackdrop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.8"/><path d="M12 17.2h.01"/></svg><span>Hướng dẫn mua hàng</span></button>
@@ -4781,7 +4782,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
     const el = e.target;
     if (!el.matches?.("#viewCatalog, #chatMessages, #lookupOrderModal .drawer-body, #feedbackDrawer .drawer-body") || (!head.classList.contains("is-away") && el.scrollHeight - el.clientHeight < 2 * head.offsetHeight)) return;
     const y = Math.max(0, el.scrollTop), dy = y - (last.get(el) || 0);
-    if (Date.now() < lockUntil) { last.set(el, y); return; }
+    if (Date.now() < lockUntil && y > 10) { last.set(el, y); return; }
     if (Math.abs(dy) < 8 && y > 10) return;
     last.set(el, y);
     if (y <= 10) set(false);
@@ -5198,7 +5199,7 @@ body:has(#cartDrawer.open) #dockHandle{display:none}
     ["Danh mục", '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>', () => document.querySelector("#viewCatalog").scrollTo({ top:0, behavior:"smooth" })],
     ["Trợ lý", '<path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 21l2.2-5.4A8.5 8.5 0 1 1 21 11.5z"/>', () => toggleAiChat()],
     ["Tra cứu đơn", '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', () => openLookupOrderModal()],
-    ["Đánh giá", '<path d="M12 20s-8-4.7-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.3-8 11-8 11z"/>', () => openFeedbackPanel()]
+    ["Đánh giá", '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>', () => openFeedbackPanel()]
   ];
   items.forEach(([label, icon, run], i) => {
     const b = document.createElement("button");
@@ -5520,7 +5521,7 @@ try{window.setShopLens(localStorage.getItem('tg_lens'))}catch(e){}
 <style id="hop-cho-va-thanh-cuon">
 .wait-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0 16px 14px;border:1px solid rgba(var(--son-rgb),.35);border-radius:999px;background:transparent;color:var(--son-d);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .wait-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#waitDlg{width:min(380px,calc(100vw - 32px));margin:auto;padding:0;border:1px solid #fff;border-radius:18px;background:rgba(255,252,247,.9);-webkit-backdrop-filter:blur(var(--gb)) saturate(1.8);backdrop-filter:blur(var(--gb)) saturate(1.8);color:var(--text-main);font-family:inherit;box-shadow:0 18px 48px rgba(43,36,32,.22)}
+#waitDlg{width:min(380px,calc(100vw - 32px));margin:auto;padding:0;border:1px solid #fff;border-radius:18px;background:rgba(255,252,247,var(--ga));-webkit-backdrop-filter:blur(var(--gb)) saturate(1.8);backdrop-filter:blur(var(--gb)) saturate(1.8);color:var(--text-main);font-family:inherit;box-shadow:0 18px 48px rgba(43,36,32,.22)}
 #waitDlg::backdrop{background:rgba(43,30,24,.16)}
 .wait-in{padding:14px 18px 18px;font-size:13px;line-height:1.5}
 .wait-in p{margin:0 0 10px}
@@ -5561,5 +5562,28 @@ html body:has(.header.is-away) #viewChat{padding-top:0}
 ['viewCatalog','viewChat','lookupOrderModal','feedbackDrawer'].forEach(id=>{const el=document.getElementById(id);let was=el.className;
 new MutationObserver(()=>{if(el.className!==was){was=el.className;head.classList.remove('is-away');}}).observe(el,{attributes:true,attributeFilter:['class']});});})();
 </script>
+<script>
+// Bấm ra ngoài thì đóng giỏ hàng
+document.addEventListener("click", e => {
+  const d = document.getElementById("cartDrawer");
+  if (!d.classList.contains("open")) return;
+  const inside = e.composedPath().some(n => n.matches?.("#cartDrawer .drawer-panel, #dockCart, .cart-trigger, dialog, .toast"));
+  if (!inside && e.isTrusted) closeCart();
+}, true);
+</script>
+<style>#waitDlg .drawer-header{background:transparent}</style>
+<style id="mot-lop-nen">
+html body:has(:is(#lookupOrderModal,#feedbackDrawer).open) .floating-cat-wrap{display:none}
+/* Tra cứu, Đánh giá: ẩn danh mục phía sau và dùng chung một nền với đầu trang */
+html body:has(:is(#lookupOrderModal,#feedbackDrawer).open) :is(#viewCatalog,#shopNotice){visibility:hidden}
+html body :is(#lookupOrderModal,#feedbackDrawer),
+html body :is(#lookupOrderModal,#feedbackDrawer) :is(.drawer-panel,.drawer-header){background:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Một thanh dưới duy nhất: 4 tab và giỏ hàng */
+body{--dw:min(300px,calc(100vw - 136px))}
+html body #shopDock{grid-template-columns:repeat(5,1fr)}
+html body #shopDock #dockCart{position:static;transform:none;visibility:inherit;display:grid;place-items:center}
+html body #shopDock #dockCart .cart-trigger{width:100%;height:52px;border:0!important;background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--primary)}
+</style>
+<script>document.getElementById("shopDock")?.appendChild(document.getElementById("dockCart"));</script>
 </body>
 </html>
