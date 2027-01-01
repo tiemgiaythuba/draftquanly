@@ -732,7 +732,6 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
         <img src="logo.png" alt="Logo Tiệm giấy Thứ Ba" width="40" height="40" decoding="async" class="brand-logo" onerror="this.style.display='none'" />
         <div style="min-width:0;">
           <h1 class="brand-title">Tiệm giấy Thứ Ba</h1>
-          <div class="brand-sub">giấy tái chế thủ công</div>
         </div>
       </div>
       <div class="header-actions">
@@ -3115,7 +3114,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
               ? (waits.includes(String(p.id)) ? `<div class="catalog-stock-note ready">Mẫu bạn chờ đã có hàng lại.</div>` : "")
               : curStock > 0 ? ""
               : waits.includes(String(p.id)) ? `<div class="catalog-stock-note">Tiệm sẽ nhắn bạn khi có hàng.</div>`
-              : `<details class="wait-box"><summary>Báo khi có hàng (tùy chọn)</summary><div><input id="waitInp_${escapeHtml(p.id)}" class="form-input" aria-label="Số điện thoại hoặc @username" placeholder="SĐT hoặc @username"><button type="button" id="waitBtn_${escapeHtml(p.id)}" class="btn-add-mini" onclick="submitWaitlist('${safeId}','${escapeAttrJs(p.name)}')">Nhận tin</button></div></details>`}
+              : `<details class="wait-box"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 7 3 7 3 8H3c0-1 3-1 3-8M10 21h4"/></svg>Báo mình qua Zalo khi có hàng</summary><div><input id="waitInp_${escapeHtml(p.id)}" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12" aria-label="Số Zalo" placeholder="Số Zalo của bạn"><button type="button" id="waitBtn_${escapeHtml(p.id)}" onclick="submitWaitlist('${safeId}','${escapeAttrJs(p.name)}')">Nhận tin</button></div><small>Số này chỉ dùng để tiệm báo bạn về mẫu đang chờ.</small></details>`}
           </div>
         `;
       }).join(""));
@@ -3129,9 +3128,9 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
     async function submitWaitlist(prodId, prodName) {
       const inp = document.getElementById("waitInp_" + prodId);
       const btn = document.getElementById("waitBtn_" + prodId);
-      const contactValue = (inp ? inp.value : "").trim();
-      if (!contactValue) {
-        showToast("Bạn nhập @username hoặc SĐT giúp tiệm nhé");
+      const contactValue = (inp ? inp.value : "").replace(/[\s.]/g, "");
+      if (!/^0\d{9}$/.test(contactValue)) {
+        showToast("Bạn nhập số Zalo gồm 10 chữ số nhé");
         if (inp) inp.focus();
         return;
       }
@@ -3148,6 +3147,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
             waitlist: {
               productId: prodId,
               productName: prodName,
+              contactType: "Zalo",
               contactValue
             }
           })
@@ -4799,7 +4799,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
     if (Date.now() < lockUntil) { last.set(el, y); return; }
     if (Math.abs(dy) < 8 && y > 10) return;
     last.set(el, y);
-    if (!phone.matches || y <= 10) set(false);
+    if (y <= 10) set(false);
     else if (dy < 0) set(false);
     else if (y > 80 && el.scrollHeight - el.clientHeight > 240) set(true);
   }, { capture:true, passive:true });
@@ -5144,6 +5144,7 @@ window.applyShopUi=function(u){
   window.shopPaused=u.paused?(u.pauseMsg||'Tiệm đang tạm ngưng nhận đơn, bạn quay lại sau nhé.'):'';
   var text=[window.shopPaused,u.noticeOn?u.notice:''].filter(Boolean).join('\n'),el=document.getElementById('shopNotice');
   el.textContent=text;el.hidden=!text;
+  if(u.glass){var r=document.documentElement.style;r.setProperty('--ga',(100-u.glass.c)/100);r.setProperty('--gb',u.glass.b+'px');window.setShopLens&&window.setShopLens(u.glass.r||0);}
 };
 </script>
 <style id="bo-cuc-thu">
@@ -5344,7 +5345,7 @@ html body .catalog-actions .catalog-refresh-btn{flex:none;width:44px;height:44px
     const view = document.querySelector(".view-panel.active");
     if (!view) return;
     const bg = getComputedStyle(document.body), root = document.documentElement.style;
-    root.setProperty("--tab-top", Math.max(0, view.getBoundingClientRect().top) + "px");
+    root.setProperty("--tab-top", Math.max(0, (h => h.offsetTop + h.offsetHeight)(document.querySelector(".header"))) + "px");
     root.setProperty("--tab-bg", bg.backgroundColor);
     root.setProperty("--tab-img", bg.backgroundImage);
   };
@@ -5358,7 +5359,7 @@ html body .catalog-actions .catalog-refresh-btn{flex:none;width:44px;height:44px
 <style id="xe-ship">
 html body .promo-banner{overflow:hidden;padding:9px 14px;gap:12px}
 html body .promo-banner::before{width:28px;height:28px;border-radius:0;background-color:transparent;background-size:28px;scale:-1 1}
-.promo-banner.drive::before,.promo-banner.drive>#promoBannerText{animation:xe-chay 5.5s both}
+.promo-banner.drive::before,.promo-banner.drive>#promoBannerText{animation:xe-chay 11s both}
 @keyframes xe-chay{0%{translate:var(--run,600px) 0;animation-timing-function:linear}50%{translate:calc(-1 * var(--run,600px)) 0;animation-timing-function:step-end}50.1%{translate:var(--run,600px) 0;animation-timing-function:cubic-bezier(.22,.75,.25,1)}100%{translate:0 0}}
 html body .promo-banner{justify-content:center;text-align:center}
 @media (prefers-reduced-motion:reduce){ .promo-banner.drive::before,.promo-banner.drive>#promoBannerText{animation:none} }
@@ -5458,6 +5459,65 @@ document.querySelector(".catalog-actions .seg")?.addEventListener("click", e => 
   };
   new MutationObserver(apply).observe(root, { attributes:true, attributeFilter:["style"] });
   apply();
+})();
+</script>
+<style id="sua-lan-3">
+.header .brand>div{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:14px}
+html body .product-card:active, html body .product-card:active .prod-img{transform:none}
+html body .product-card .prod-img{animation:none}
+body.dock-off #dockCart{transform:translateY(160%);visibility:hidden}
+html body #shopDock, html body #dockCart .cart-trigger, html body .header, html body .header-icon-btn, html body .catalog-refresh-btn, html body .floating-cat-btn{background:var(--glass)!important;-webkit-backdrop-filter:var(--blur)!important;backdrop-filter:var(--blur)!important;border:1px solid rgba(255,255,255,.9)!important}
+html body #dockCart .cart-trigger{color:var(--son)}
+html body .wait-box{margin:0 16px 14px;padding:0 12px;border-radius:14px;background:rgba(var(--son-rgb),.07)}
+.wait-box summary{display:flex;align-items:center;gap:8px;min-height:44px;list-style:none;font-size:13px}
+.wait-box summary::-webkit-details-marker{display:none}
+.wait-box summary svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html body .wait-box div{display:flex;gap:0;padding:4px;border-radius:999px;background:#fff}
+html body .wait-box input{flex:1;min-width:0;border:0;background:transparent;padding:0 12px;font:inherit;font-size:16px}
+.wait-box button{min-height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--son);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.wait-box small{display:block;padding:6px 4px 10px;font-size:11.5px;color:var(--text-muted)}
+</style>
+<style id="kinh-nhu-admin">
+:root{--ga:.46;--gb:7px}
+@property --lq { syntax:'*'; inherits:false; }
+html body :is(.header,#shopDock,#dockCart .cart-trigger,.header-icon-btn,.catalog-search,.catalog-refresh-btn,.floating-cat-btn,.floating-cat-menu,.more-menu,.catalog-sort-menu,.contact-channel-menu,.seg,.promo-banner,#shopNotice,.product-card,.mix-card,.lookup-card,.feedback-card,.cart-item,.summary-card,.voucher-card,.vietqr-box,.social-box,.buyer-guide,.policy-dialog,#cartDrawer .drawer-panel,.wait-box,div.toast:not(#_)){background:rgba(255,252,247,var(--ga))!important;-webkit-backdrop-filter:blur(var(--gb)) saturate(1.8)!important;backdrop-filter:var(--lq,) blur(var(--gb)) saturate(1.8)!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:inset 1px 1px 1px rgba(255,255,255,.95),inset -1px -1px 1px rgba(255,255,255,.45),0 10px 28px rgba(43,36,32,.12)!important}
+html body div.toast{color:var(--text-main)}
+html body .header::before{display:none}
+/* Đầu trang nổi trên nội dung để kính có thứ phía sau mà làm mờ */
+html body .header{position:absolute;top:0;left:0;right:0;z-index:20;transition:transform .25s ease,opacity .25s ease}
+html body .header.is-away{margin-top:8px;transform:translateY(calc(-100% - 16px));opacity:0;pointer-events:none}
+html body :is(#viewCatalog,#viewChat){padding-top:var(--hh,90px)}
+html body .header~#shopNotice:not([hidden]){margin-top:var(--hh,90px)}
+html body .header~#shopNotice:not([hidden])~:is(#viewCatalog,#viewChat){padding-top:0}
+</style>
+<script id="khuc-xa">
+(()=>{
+const head=document.querySelector('.header');
+new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',(head.offsetHeight+12)+'px')).observe(head);
+document.getElementById('shopDock')?.addEventListener('click',()=>head.classList.remove('is-away'));
+var v={r:0};
+var ok=!!window.chrome&&CSS.supports('backdrop-filter','url(#a)'),NS='http://www.w3.org/2000/svg';
+var SEL='.header,#shopDock,#dockCart .cart-trigger,.more-menu,.floating-cat-menu,.catalog-sort-menu,.buyer-guide,#cartDrawer .drawer-panel';
+var svg=document.createElementNS(NS,'svg');svg.setAttribute('style','position:absolute;width:0;height:0');document.body.appendChild(svg);
+var seen=new Map(),n=0;
+/* Bản đồ lệch: chỉ bẻ sáng ở dải mép bo tròn, giữa giữ phẳng */
+function map(w,h,R){var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d'),im=x.createImageData(w,h),p=im.data,E=Math.min(24,w/2,h/2);R=Math.min(R,w/2,h/2);
+for(var j=0;j<h;j++)for(var i=0;i<w;i++){var px=i+.5-w/2,py=j+.5-h/2,qx=Math.abs(px)-(w/2-R),qy=Math.abs(py)-(h/2-R),dist,nx=0,ny=0;
+if(qx>0&&qy>0){var l=Math.hypot(qx,qy);dist=R-l;nx=qx/l;ny=qy/l}else if(qx>qy){dist=R-qx;nx=1}else{dist=R-qy;ny=1}
+var t=Math.max(0,1-dist/E),k=t*t,o=(j*w+i)*4;p[o]=128-127*k*nx*Math.sign(px);p[o+1]=128-127*k*ny*Math.sign(py);p[o+2]=128;p[o+3]=255}
+x.putImageData(im,0,0);return c.toDataURL()}
+function draw(el){var f=seen.get(el),w=el.offsetWidth,h=el.offsetHeight;if(!ok||!v.r){el.style.removeProperty('--lq');return}if(!w||!h||w*h>900000){el.style.removeProperty('--lq');return}
+var key=w+'x'+h;if(f.key!==key){f.key=key;var img=f.node.firstChild;img.setAttribute('width',w);img.setAttribute('height',h);img.setAttribute('href',map(w,h,parseFloat(getComputedStyle(el).borderTopLeftRadius)||0))}
+f.node.lastChild.setAttribute('scale',v.r);el.style.setProperty('--lq','url(#'+f.node.id+')')}
+var ro=new ResizeObserver(function(l){l.forEach(function(e){draw(e.target)})});
+function scan(){seen.forEach(function(f,el){if(!el.isConnected){ro.unobserve(el);f.node.remove();seen.delete(el)}});
+document.querySelectorAll(SEL).forEach(function(el){if(seen.has(el))return;var F=document.createElementNS(NS,'filter');F.id='lq'+(++n);F.setAttribute('color-interpolation-filters','sRGB');
+var a=document.createElementNS(NS,'feImage');a.setAttribute('result','m');a.setAttribute('preserveAspectRatio','none');
+var b=document.createElementNS(NS,'feDisplacementMap');b.setAttribute('in','SourceGraphic');b.setAttribute('in2','m');b.setAttribute('xChannelSelector','R');b.setAttribute('yChannelSelector','G');
+F.append(a,b);svg.appendChild(F);seen.set(el,{node:F});ro.observe(el)})}
+var wait;new MutationObserver(function(){clearTimeout(wait);wait=setTimeout(scan,80)}).observe(document.body,{childList:true,subtree:true});scan();
+window.setShopLens=function(r){v.r=+r||0;scan();seen.forEach(function(f,el){draw(el)});try{localStorage.setItem('tg_lens',v.r)}catch(e){}};
+try{window.setShopLens(localStorage.getItem('tg_lens'))}catch(e){}
 })();
 </script>
 </body>
