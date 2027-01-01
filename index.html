@@ -3114,7 +3114,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
               ? (waits.includes(String(p.id)) ? `<div class="catalog-stock-note ready">Mẫu bạn chờ đã có hàng lại.</div>` : "")
               : curStock > 0 ? ""
               : waits.includes(String(p.id)) ? `<div class="catalog-stock-note">Tiệm sẽ nhắn bạn khi có hàng.</div>`
-              : `<details class="wait-box"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 7 3 7 3 8H3c0-1 3-1 3-8M10 21h4"/></svg>Báo mình qua Zalo khi có hàng</summary><div><input id="waitInp_${escapeHtml(p.id)}" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12" aria-label="Số Zalo" placeholder="Số Zalo của bạn"><button type="button" id="waitBtn_${escapeHtml(p.id)}" onclick="submitWaitlist('${safeId}','${escapeAttrJs(p.name)}')">Nhận tin</button></div><small>Số này chỉ dùng để tiệm báo bạn về mẫu đang chờ.</small></details>`}
+              : `<button type="button" class="wait-btn" aria-haspopup="dialog" onclick="openWaitDialog('${safeId}','${escapeAttrJs(p.name)}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 7 3 7 3 8H3c0-1 3-1 3-8M10 21h4"/></svg>Báo khi có hàng</button>`}
           </div>
         `;
       }).join(""));
@@ -3125,53 +3125,38 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
       sendQuickPrompt(`Mình muốn đặt trước mẫu ${prodName} thì bao lâu có ạ?`);
     }
 
-    async function submitWaitlist(prodId, prodName) {
-      const inp = document.getElementById("waitInp_" + prodId);
-      const btn = document.getElementById("waitBtn_" + prodId);
-      const contactValue = (inp ? inp.value : "").replace(/[\s.]/g, "");
-      if (!/^0\d{9}$/.test(contactValue)) {
-        showToast("Bạn nhập số Zalo gồm 10 chữ số nhé");
-        if (inp) inp.focus();
-        return;
-      }
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "Đang lưu...";
-      }
+    let waitProduct = null;
+    function openWaitDialog(id, name) {
+      waitProduct = { id: String(id), name };
+      const $ = x => document.getElementById(x);
+      $("waitName").textContent = name;
+      $("waitForm").hidden = false; $("waitDone").hidden = true; $("waitError").textContent = "";
+      const draftPhone = ($("custPhone")?.value || "").replace(/[\s.]/g, "");
+      if (!$("waitPhone").value && /^0\d{9}$/.test(draftPhone)) $("waitPhone").value = draftPhone;
+      $("waitDlg").showModal();
+    }
+
+    async function submitWaitlist(e) {
+      e.preventDefault();
+      const $ = x => document.getElementById(x), btn = $("waitSend"), err = $("waitError");
+      const target = waitProduct, contactValue = $("waitPhone").value.replace(/[\s.]/g, "");
+      if (!target || btn.disabled) return;
+      if (!/^0\d{9}$/.test(contactValue)) { err.textContent = "Số Zalo gồm 10 chữ số, bắt đầu bằng 0."; return; }
+      err.textContent = ""; btn.disabled = true; btn.textContent = "Đang gửi...";
       try {
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          keepalive: true,
-          body: JSON.stringify({
-            action: "register_waitlist",
-            waitlist: {
-              productId: prodId,
-              productName: prodName,
-              contactType: "Zalo",
-              contactValue
-            }
-          })
-        });
+        const res = await fetch(SCRIPT_URL, { method: "POST", keepalive: true, body: JSON.stringify({ action: "register_waitlist", waitlist: { productId: target.id, productName: target.name, contactType: "Zalo", contactValue } }) });
         const data = await res.json();
-        if (data.ok) {
-          if (inp) inp.value = "";
-          if (btn) btn.textContent = "✓ Đã lưu";
-          safeSet(WAIT_KEY, JSON.stringify([...new Set([...readList(WAIT_KEY), String(prodId)])]));
-          renderProducts();
-          showToast("Đã lưu thông tin! Tiệm sẽ nhắn ngay khi mẻ giấy gia keo xong.");
-        } else {
-          showToast(data.error || "Chưa lưu được, bạn thử lại nhé");
-          if (btn) {
-            btn.disabled = false;
-            btn.textContent = "Nhận tin";
-          }
+        if (!data.ok) throw new Error(data.error || "Chưa lưu được, bạn thử lại nhé.");
+        safeSet(WAIT_KEY, JSON.stringify([...new Set([...readList(WAIT_KEY), target.id])]));
+        renderProducts();
+        if (waitProduct === target) {
+          $("waitDoneText").textContent = `Khi ${target.name} có hàng, tiệm sẽ nhắn Zalo ${contactValue} cho bạn.`;
+          $("waitForm").hidden = true; $("waitDone").hidden = false;
         }
-      } catch (e) {
-        showToast("Lỗi kết nối, bạn thử lại nhé");
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = "Nhận tin";
-        }
+      } catch (ex) {
+        err.textContent = ex instanceof TypeError ? "Lỗi kết nối, bạn thử lại nhé." : ex.message;
+      } finally {
+        btn.disabled = false; btn.textContent = "Nhận tin";
       }
     }
 
@@ -5520,5 +5505,41 @@ window.setShopLens=function(r){v.r=+r||0;scan();seen.forEach(function(f,el){draw
 try{window.setShopLens(localStorage.getItem('tg_lens'))}catch(e){}
 })();
 </script>
+<dialog id="waitDlg" aria-labelledby="waitTitle" onclick="if(event.target===this)this.close()"><div class="wait-in">
+<form id="waitForm" onsubmit="submitWaitlist(event)" novalidate>
+<h2 id="waitTitle">Báo khi có hàng</h2><p id="waitName"></p>
+<label for="waitPhone">Số Zalo của bạn</label><input id="waitPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="0905 123 456">
+<p id="waitError" role="alert"></p>
+<small>Số này chỉ dùng để tiệm báo bạn về mẫu đang chờ.</small>
+<div class="wait-act"><button type="button" onclick="waitDlg.close()">Đóng</button><button type="submit" id="waitSend" class="main">Nhận tin</button></div>
+</form>
+<div id="waitDone" role="status" hidden><h2>Đã ghi nhận</h2><p id="waitDoneText"></p><div class="wait-act"><button type="button" class="main" onclick="waitDlg.close()">Xong</button></div></div>
+</div></dialog>
+<style id="hop-cho-va-thanh-cuon">
+.wait-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0 16px 14px;border:1px solid rgba(var(--son-rgb),.35);border-radius:999px;background:transparent;color:var(--son-d);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.wait-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#waitDlg{width:min(360px,calc(100vw - 32px));margin:auto;padding:0;border:1px solid #fff;border-radius:22px;background:rgba(255,252,247,.94);color:var(--text-main);box-shadow:0 18px 48px rgba(43,36,32,.25)}
+#waitDlg::backdrop{background:rgba(43,30,24,.3);backdrop-filter:blur(3px)}
+.wait-in{padding:20px}
+.wait-in h2{margin:0 0 4px;font-size:18px}
+.wait-in p{margin:0 0 12px;font-size:14px}
+.wait-in label{display:block;margin-bottom:4px;font-size:13px}
+.wait-in input{box-sizing:border-box;width:100%;min-height:46px;padding:0 14px;border:1px solid var(--border);border-radius:12px;background:#fff;font:inherit;font-size:16px}
+#waitError{min-height:18px;margin:4px 0;font-size:13px;color:#B84A39}
+.wait-in small{color:var(--text-muted)}
+.wait-act{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.wait-act button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:transparent;font:inherit;cursor:pointer}
+.wait-act button.main{background:var(--son);color:#fff;font-weight:700}
+/* Thanh cuộn giống trang quản lý */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-track:vertical{margin:18px 0}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{background:rgba(var(--son-rgb),.26);border:3px solid transparent;background-clip:padding-box;border-radius:999px;min-height:40px}
+::-webkit-scrollbar-thumb:hover{background-color:rgba(var(--son-rgb),.46)}
+.seg::-webkit-scrollbar{display:none}
+@supports selector(::-webkit-scrollbar){html body *:not(.seg):not(.cat-filter):not(.quick-prompts){scrollbar-width:auto!important;scrollbar-color:auto!important}}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:rgba(var(--son-rgb),.3) transparent}}
+</style>
 </body>
 </html>
