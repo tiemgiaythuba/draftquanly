@@ -4779,7 +4779,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
   };
   document.addEventListener("scroll", e => {
     const el = e.target;
-    if (!el.classList || !el.classList.contains("view-panel") || el.id === "viewChat") return;
+    if (!el.matches?.("#viewCatalog, #chatMessages, #lookupOrderModal .drawer-body, #feedbackDrawer .drawer-body") || (!head.classList.contains("is-away") && el.scrollHeight - el.clientHeight < 2 * head.offsetHeight)) return;
     const y = Math.max(0, el.scrollTop), dy = y - (last.get(el) || 0);
     if (Date.now() < lockUntil) { last.set(el, y); return; }
     if (Math.abs(dy) < 8 && y > 10) return;
@@ -5505,31 +5505,31 @@ window.setShopLens=function(r){v.r=+r||0;scan();seen.forEach(function(f,el){draw
 try{window.setShopLens(localStorage.getItem('tg_lens'))}catch(e){}
 })();
 </script>
-<dialog id="waitDlg" aria-labelledby="waitTitle" onclick="if(event.target===this)this.close()"><div class="wait-in">
+<dialog id="waitDlg" aria-labelledby="waitTitle" onclick="if(event.target===this)this.close()">
+<div class="drawer-header"><span class="drawer-title" id="waitTitle">Báo khi có hàng</span><button type="button" class="close-btn" aria-label="Đóng" onclick="waitDlg.close()">×</button></div>
+<div class="wait-in">
 <form id="waitForm" onsubmit="submitWaitlist(event)" novalidate>
-<h2 id="waitTitle">Báo khi có hàng</h2><p id="waitName"></p>
-<label for="waitPhone">Số Zalo của bạn</label><input id="waitPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="0905 123 456">
+<p><strong id="waitName"></strong></p>
+<input id="waitPhone" autofocus class="form-input" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" aria-label="Số Zalo" placeholder="Số Zalo của bạn">
 <p id="waitError" role="alert"></p>
-<small>Số này chỉ dùng để tiệm báo bạn về mẫu đang chờ.</small>
-<div class="wait-act"><button type="button" onclick="waitDlg.close()">Đóng</button><button type="submit" id="waitSend" class="main">Nhận tin</button></div>
+<p class="wait-note">Tiệm chỉ dùng số này để báo bạn về mẫu đang chờ.</p>
+<button type="submit" id="waitSend" class="submit-order-btn">Nhận tin</button>
 </form>
-<div id="waitDone" role="status" hidden><h2>Đã ghi nhận</h2><p id="waitDoneText"></p><div class="wait-act"><button type="button" class="main" onclick="waitDlg.close()">Xong</button></div></div>
+<div id="waitDone" role="status" hidden><p><strong>Đã ghi nhận</strong></p><p id="waitDoneText"></p><button type="button" class="submit-order-btn" onclick="waitDlg.close()">Xong</button></div>
 </div></dialog>
 <style id="hop-cho-va-thanh-cuon">
 .wait-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0 16px 14px;border:1px solid rgba(var(--son-rgb),.35);border-radius:999px;background:transparent;color:var(--son-d);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .wait-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#waitDlg{width:min(360px,calc(100vw - 32px));margin:auto;padding:0;border:1px solid #fff;border-radius:22px;background:rgba(255,252,247,.94);color:var(--text-main);box-shadow:0 18px 48px rgba(43,36,32,.25)}
-#waitDlg::backdrop{background:rgba(43,30,24,.3);backdrop-filter:blur(3px)}
-.wait-in{padding:20px}
-.wait-in h2{margin:0 0 4px;font-size:18px}
-.wait-in p{margin:0 0 12px;font-size:14px}
-.wait-in label{display:block;margin-bottom:4px;font-size:13px}
-.wait-in input{box-sizing:border-box;width:100%;min-height:46px;padding:0 14px;border:1px solid var(--border);border-radius:12px;background:#fff;font:inherit;font-size:16px}
-#waitError{min-height:18px;margin:4px 0;font-size:13px;color:#B84A39}
-.wait-in small{color:var(--text-muted)}
-.wait-act{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
-.wait-act button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:transparent;font:inherit;cursor:pointer}
-.wait-act button.main{background:var(--son);color:#fff;font-weight:700}
+#waitDlg{width:min(380px,calc(100vw - 32px));margin:auto;padding:0;border:1px solid #fff;border-radius:18px;background:rgba(255,252,247,.9);-webkit-backdrop-filter:blur(var(--gb)) saturate(1.8);backdrop-filter:blur(var(--gb)) saturate(1.8);color:var(--text-main);font-family:inherit;box-shadow:0 18px 48px rgba(43,36,32,.22)}
+#waitDlg::backdrop{background:rgba(43,30,24,.16)}
+.wait-in{padding:14px 18px 18px;font-size:13px;line-height:1.5}
+.wait-in p{margin:0 0 10px}
+.wait-in .form-input{box-sizing:border-box;width:100%}
+#waitError{color:#B84A39}
+#waitError:empty{display:none}
+#waitError:not(:empty){margin-top:6px}
+.wait-note{margin-top:8px!important;color:var(--text-muted)}
+.wait-in .submit-order-btn{width:100%}
 /* Thanh cuộn giống trang quản lý */
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
@@ -5541,5 +5541,25 @@ try{window.setShopLens(localStorage.getItem('tg_lens'))}catch(e){}
 @supports selector(::-webkit-scrollbar){html body *:not(.seg):not(.cat-filter):not(.quick-prompts){scrollbar-width:auto!important;scrollbar-color:auto!important}}
 @supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:rgba(var(--son-rgb),.3) transparent}}
 </style>
+<style id="tab-nhu-admin">
+/* Thanh loại và thanh lọc: cùng kiểu thanh tab của trang quản lý */
+html body .catalog-wrap :is(#catFilter,.catalog-actions){display:flex;gap:0;padding:0;max-width:100%;border:1px solid rgba(var(--son-rgb),.22);border-radius:12px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(46,40,36,.08);overflow:hidden}
+html body .catalog-wrap #catFilter{width:max-content;overflow-x:auto;margin-bottom:10px}
+html body .catalog-actions .seg{gap:0;border:0;border-radius:0;background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .catalog-wrap :is(#catFilter>button,.seg button,.catalog-refresh-btn){min-height:44px;margin:0;padding:0 14px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:none!important;filter:none!important;color:var(--text-muted);font-family:inherit;font-size:13px;font-weight:600;white-space:nowrap}
+html body .catalog-wrap :is(#catFilter>button.active,.seg button[aria-pressed="true"]){background:rgba(var(--son-rgb),.16)!important;color:var(--son-d);font-weight:700}
+html body .catalog-wrap .catalog-actions .catalog-refresh-btn{border-left:1px solid rgba(var(--son-rgb),.22)!important}
+@media (max-width:480px){html body .catalog-wrap .catalog-actions .seg button{flex:1 1 auto;padding:0 3px!important;font-size:12px!important} html body .catalog-wrap .catalog-actions .catalog-refresh-btn{width:40px;min-width:40px;padding:0!important}}
+/* Giỏ hàng nằm đè lên trang để kính có nội dung phía sau */
+@media (min-width:1000px){html body:has(#cartDrawer.open){padding-right:0}}
+/* Đầu trang ẩn thì các tab khác dùng luôn chỗ trống */
+html body:has(.header.is-away) :is(#lookupOrderModal,#feedbackDrawer){top:0}
+html body:has(.header.is-away) #viewChat{padding-top:0}
+</style>
+<script>
+(()=>{const head=document.querySelector('.header');
+['viewCatalog','viewChat','lookupOrderModal','feedbackDrawer'].forEach(id=>{const el=document.getElementById(id);let was=el.className;
+new MutationObserver(()=>{if(el.className!==was){was=el.className;head.classList.remove('is-away');}}).observe(el,{attributes:true,attributeFilter:['class']});});})();
+</script>
 </body>
 </html>
