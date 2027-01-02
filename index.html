@@ -807,7 +807,7 @@ body:has(#viewHome.active):has(#cartBadge[data-empty]) .header{display:none}
 <img src="logo.png" alt="" onerror="this.remove()">
 <h2>Tiệm giấy Thứ Ba</h2>
 <div class="tag">giấy tái chế thủ công</div>
-<svg class="sprig" width="150" height="34" viewBox="0 0 150 34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 17h44M98 17h44"/><path d="M63 4l5 1 5-1.500 6 1.500 5-1 3 1-1 6 1.500 6-1 6 1 7-6-.500-5 1.500-6-1.200-6 1-2-1 .800-6-1.200-6 1-6z"/><path d="M73 25c1-5 2-9 4-13M74.500 20c-3 0-5-2-5.500-4 3 0 5 1.500 5.500 4zM75.500 17c3 .500 5-1 6-3-3-.500-5 .500-6 3z"/><circle cx="77.500" cy="10" r="2"/></svg>
+<svg class="sprig" width="84" height="10" viewBox="0 0 84 10" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true"><path d="M4 5h28M52 5h28"/><path fill="currentColor" stroke="none" d="M42 1.500Q42.600 4.400 45.500 5Q42.600 5.600 42 8.500Q41.400 5.600 38.500 5Q41.400 4.400 42 1.500Z"/></svg>
 <p class="intro">Từ những mẩu giấy cũ, qua ngâm, xay, xeo, sấy, mỗi tờ giấy dần thành hình bằng đôi tay và sự kiên nhẫn.</p>
 <p class="intro">Mong giấy của tiệm mang đến cho bạn chút niềm vui giản dị trong những ý tưởng và sáng tạo.</p>
 </div>
@@ -829,7 +829,28 @@ body:has(#viewHome.active):has(#cartBadge[data-empty]) .header{display:none}
 <button type="button" onclick="openInfo('terms')">Điều kiện mua hàng</button>
 <button type="button" onclick="openInfo('complain')">Khiếu nại</button>
 </nav>
-<div>Chủ sở hữu: Trần Đình Hoàng Bảo (cá nhân kinh doanh)<br>Mã số thuế: 046094014785<br>Địa chỉ: thôn Phụng Hưng, xã Vinh Lộc, thành phố Huế<br>Điện thoại/Zalo: <a href="tel:0982325823">0982 325 823</a><br>Email: <a href="mailto:tiemgiaythuba@gmail.com">tiemgiaythuba@gmail.com</a><br>Hỗ trợ: 8:00–21:00 hằng ngày<br>tiemgiaythuba.store</div>
+<div class="foot-contact"><b>Liên hệ</b><a class="mail" href="mailto:tiemgiaythuba@gmail.com">tiemgiaythuba@gmail.com</a><div><a href="https://zalo.me/0982325823" target="_blank" rel="noopener noreferrer" aria-label="Zalo"><img src="icons/zalo.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Zalo</span></a><a href="https://www.facebook.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><img src="icons/facebook.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Facebook</span></a><a href="https://www.threads.com/@tiemgiaythuba" target="_blank" rel="noopener noreferrer" aria-label="Threads"><img src="icons/threads.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Threads</span></a><a href="https://www.instagram.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="icons/instagram.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Instagram</span></a></div></div>
+<style>
+.foot-contact div a img{display:none;width:40px;height:40px;object-fit:contain}
+.foot-contact div a.has-icon{width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border:0;background:none}
+.foot-contact div a.has-icon img{display:block}
+.foot-contact div a.has-icon span{display:none}
+</style>
+<style>
+.foot-contact{margin:0 auto 16px}
+.foot-contact b{display:block;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.foot-contact .mail{display:inline-block;padding:6px 0;text-decoration:none;font-size:14px}
+.foot-contact div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
+.foot-contact div a{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;border:var(--vien);background:rgba(255,255,255,.5);color:var(--primary);font-weight:600;text-decoration:none}
+</style>
+<details class="foot-owner"><summary>Thông tin chủ sở hữu</summary><div>Chủ sở hữu: Trần Đình Hoàng Bảo (cá nhân kinh doanh)<br>Mã số thuế: 046094014785<br>Địa chỉ: thôn Phụng Hưng, xã Vinh Lộc, thành phố Huế<br>Điện thoại/Zalo: <a href="tel:0982325823">0982 325 823</a><br>Hỗ trợ: 8:00–21:00 hằng ngày<br>tiemgiaythuba.store</div></details>
+<style>
+.foot-owner summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:var(--vien);background:rgba(255,255,255,.5);color:var(--primary);font-weight:600;cursor:pointer;list-style:none}
+.foot-owner summary::-webkit-details-marker{display:none}
+.foot-owner summary::after{content:"›";transform:rotate(90deg)}
+.foot-owner[open] summary::after{transform:rotate(-90deg)}
+.foot-owner>div{margin-top:10px}
+</style>
 <!-- Gắn biểu tượng "Đã thông báo" tại đây sau khi được xác nhận -->
 </footer>
 </section>
