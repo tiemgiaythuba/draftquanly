@@ -751,14 +751,16 @@ body:has(#viewHome.active):has(#cartBadge[data-empty]) .header{display:none}
       </div>
       <label class="catalog-search-wrap hd-search" for="productSearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="productSearch" class="catalog-search" type="search" placeholder="Tìm tên, khổ, màu…" autocomplete="off" aria-label="Tìm sản phẩm" /><kbd>Ctrl K</kbd></label>
       <div class="header-actions">
+        <button type="button" class="header-icon-btn" onclick="switchView('home')" title="Trang chủ" aria-label="Trang chủ"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button>
         <button type="button" class="header-icon-btn" id="aiToggleBtn" onclick="toggleAiChat()" title="Mở tư vấn AI" aria-label="Mở tư vấn AI">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"></path></svg>
         </button>
+        <button type="button" class="header-icon-btn" onclick="openLookupOrderModal()" title="Tra cứu đơn hàng" aria-label="Tra cứu đơn hàng"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8Z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></button>
         <button type="button" class="header-icon-btn cart-trigger" onclick="openCart()" title="Mở giỏ hàng" aria-label="Mở giỏ hàng">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l1 13H3L4 7Z"></path><path d="M8 7a4 4 0 0 1 8 0"></path></svg>
           <span class="cart-badge" id="cartBadge" data-empty>0</span>
         </button>
-      <button type="button" class="header-icon-btn" onclick="openLookupOrderModal()" title="Tra cứu đơn hàng" aria-label="Tra cứu đơn hàng"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8Z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></button>
+      
       </div>
     </header>
 <div id="shopNotice" role="status" hidden></div>
@@ -2259,7 +2261,7 @@ function openInfo(id){
       let list = (picked.length ? picked : all).slice(0, 8);
       const chosen = (window.homeSlides || []).map(x => {
         const p = all.find(a => String(a.id) === String(x.id));
-        return p && split(p).includes(x.u) ? { ...p, imageUrls: [x.u] } : null;
+        return p && x.u ? { ...p, imageUrls: [x.u] } : null;
       }).filter(Boolean);
       if (chosen.length) list = chosen;
       const strip = document.getElementById("homeStrip"), dots = document.getElementById("homeDots");
@@ -5931,23 +5933,64 @@ html body :is(button,[role="button"]):focus-visible:not(#_):not(#_):not(#_) { ou
 </style>
 <style id="kinh-long-ro-va-de-doc">
 /* 1. Hộp chính sách gần đặc để dễ đọc, vẫn giữ viền sáng kiểu kính */
-html body dialog:is(#infoDialog,#policyDialog):not(#_):not(#_):not(#_):not(#_):not(#_) { background:rgba(255,251,246,.96)!important; -webkit-backdrop-filter:blur(18px)!important; backdrop-filter:blur(18px)!important; }
+html body dialog:is(#infoDialog,#policyDialog):not(#_):not(#_):not(#_):not(#_):not(#_) { background:linear-gradient(150deg,rgba(255,255,255,calc(var(--ga,.46) + .3)),rgba(255,250,244,var(--ga,.46)) 45%,rgba(255,247,238,var(--ga,.46)) 70%,rgba(255,255,255,calc(var(--ga,.46) + .2)))!important; -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.9)!important; backdrop-filter:var(--lq,) blur(var(--gb,7px)) saturate(1.9)!important; border:1px solid rgba(255,255,255,.75)!important; box-shadow:inset 1px 1px 1px #fff,inset -1px -1px 1px rgba(255,255,255,.7),0 22px 50px rgba(72,45,32,.22)!important; }
+html body dialog:is(#infoDialog,#policyDialog):not(#_):not(#_)::backdrop { background:rgba(70,48,36,.18); -webkit-backdrop-filter:none; backdrop-filter:none; }
 /* 2. Chữ chính sách thoáng hơn */
 html body .policy-dialog .policy-body li { margin-bottom:9px; line-height:1.65; }
 html body .policy-dialog .policy-body h3 { margin:18px 0 8px; padding-top:12px; border-top:1px solid rgba(181,72,47,.16); }
 html body .policy-dialog .policy-body details { border-bottom:1px solid rgba(181,72,47,.12); }
 /* Chân trang gom giữa trên máy tính */
 html body .site-foot .foot-links { max-width:600px; margin-left:auto!important; margin-right:auto!important; }
-/* Kính lỏng: mảng màu nền để kính có thứ mà làm mờ */
-html body::after { content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
- background:radial-gradient(circle at 12% 10%,rgba(232,132,105,.26),transparent 24%),radial-gradient(circle at 90% 34%,rgba(238,190,90,.24),transparent 26%),radial-gradient(circle at 15% 72%,rgba(140,170,130,.22),transparent 26%),radial-gradient(circle at 82% 90%,rgba(130,160,190,.22),transparent 26%); }
 /* Mép kính bắt sáng + độ dày + vệt phản chiếu */
-html body :is(.header-icon-btn:not(.cart-trigger),.floating-cat-btn,.chip,.home-more,.btn-order.secondary,.foot-links,.promo-banner,.catalog-sort-trigger,.catalog-refresh-btn,.close-btn):not(#_):not(#_):not(#_) {
- background:linear-gradient(145deg,rgba(255,255,255,.72) 0%,rgba(255,255,255,.18) 45%,rgba(255,255,255,.08) 65%,rgba(255,255,255,.5) 100%)!important;
- -webkit-backdrop-filter:blur(6px) saturate(2.2)!important; backdrop-filter:var(--lq,) blur(6px) saturate(2.2)!important;
+html body :is(.header-icon-btn:not(.cart-trigger),.floating-cat-btn,.chip,.home-more,.btn-order.secondary,.promo-banner,.catalog-sort-trigger,.catalog-refresh-btn,.close-btn):not(#_):not(#_):not(#_) {
+ background:linear-gradient(145deg,rgba(255,255,255,calc(var(--ga,.46) + .25)) 0%,rgba(255,255,255,calc(var(--ga,.46) * .5)) 50%,rgba(255,255,255,var(--ga,.46)) 100%)!important;
+ -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(2)!important; backdrop-filter:var(--lq,) blur(var(--gb,7px)) saturate(2)!important;
  border:1px solid rgba(255,255,255,.85)!important;
  box-shadow:inset 1.5px 1.5px 1px #fff,inset -1px -1px 1px rgba(255,255,255,.9),inset 0 -7px 12px rgba(181,72,47,.08),0 8px 20px rgba(72,45,32,.14)!important; }
-html body .header.header::before { background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.2) 55%,rgba(255,255,255,.42))!important; box-shadow:inset 1.5px 1.5px 1px #fff,inset -1px -1px 1px rgba(255,255,255,.9),0 10px 26px rgba(72,45,32,.14)!important; }
+html body .header.header::before { box-shadow:inset 1.5px 1.5px 1px #fff,inset -1px -1px 1px rgba(255,255,255,.9),0 10px 26px rgba(72,45,32,.14)!important; }
 </style>
+<style id="trang-chu-gon">
+html body .app-shell { border-left:0!important; border-right:0!important; box-shadow:none!important; }
+/* Đánh giá: ảnh bên trái, lời khách bên phải; màn rộng chia 2 cột */
+html body #homeReviews { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; max-width:760px; margin:0 auto 14px; }
+html body #homeReviews > .home-empty { grid-column:1/-1; }
+html body #homeReviews .feedback-card { display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto 1fr; column-gap:14px; row-gap:8px; margin:0; padding:14px; text-align:left; border-radius:18px; background:rgba(255,253,249,.82)!important; border:1px solid rgba(124,90,70,.12)!important; box-shadow:0 4px 14px rgba(72,45,32,.06)!important; }
+html body #homeReviews .home-thumbs { grid-row:1/3; display:block; margin:0; }
+html body #homeReviews .home-thumbs:empty { display:none; }
+html body #homeReviews .home-thumbs img { width:88px; height:88px; object-fit:cover; border-radius:12px; display:block; }
+html body #homeReviews .home-thumbs img ~ img { display:none; }
+html body #homeReviews .home-thumbs:empty ~ * { grid-column:1/-1; }
+html body #homeReviews .feedback-card-quote { margin:0; line-height:1.55; }
+html body #homeReviews .feedback-card-meta { margin:0; align-self:end; font-size:12.5px; opacity:.75; }
+/* Liên kết chính sách: danh mục 2 cột trên một tấm kính, theo cài đặt kính của admin */
+html body .site-foot nav.foot-links:not(#_):not(#_):not(#_):not(#_) { display:grid; grid-template-columns:1fr 1fr; column-gap:22px; max-width:480px; margin:10px auto 18px!important; padding:4px 18px; border-radius:20px; border:1px solid rgba(255,255,255,.7)!important; background:rgba(255,255,255,var(--ga,.46))!important; -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8)!important; backdrop-filter:var(--lq,) blur(var(--gb,7px)) saturate(1.8)!important; box-shadow:inset 1px 1px 1px #fff,0 6px 18px rgba(72,45,32,.08)!important; }
+html body .site-foot .foot-links button:not(#_) { display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; min-height:46px; padding:8px 0; margin:0; text-align:left; text-decoration:none; background:none!important; border:0!important; border-bottom:1px solid rgba(124,90,70,.13)!important; border-radius:0; box-shadow:none!important; }
+html body .site-foot .foot-links button:nth-last-child(-n+2):not(#_):not(#_) { border-bottom:0!important; }
+html body .site-foot .foot-links button::after { content:"›"; font-size:17px; color:var(--son-d); opacity:.6; }
+/* Nút xem đánh giá: viền mảnh */
+html body .home-more:not(#_):not(#_):not(#_):not(#_) { border:1px solid rgba(124,90,70,.18)!important; box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(72,45,32,.08)!important; }
+</style>
+<style id="anh-danh-gia-om-sat">
+html body .feedback-gallery:not(#_) { background:transparent!important; }
+html body .feedback-gallery-track:not(#_) { align-items:center; }
+html body .feedback-gallery-slide:not(#_) { height:auto; display:flex; justify-content:center; align-items:center; }
+html body .feedback-gallery-slide img:not(#_) { width:auto; height:auto; max-width:100%; max-height:min(65vh,560px); flex:0 1 auto; border-radius:14px; }
+</style>
+<style id="chan-trang-va-dau-trang">
+html body .site-foot:not(#_) { padding-bottom:calc(20px + env(safe-area-inset-bottom,0px)); }
+html body .floating-cat-btn.o-chan-trang:not(#_):not(#_) { opacity:0; visibility:hidden; pointer-events:none; }
+html body .header .header-actions:not(#_) { gap:6px; }
+html body .header .cart-trigger:not(#_) { display:grid; place-items:center; padding:0; }
+html body .header .cart-trigger svg:not(#_):not(#_) { width:19px; height:19px; margin:0; position:static; transform:none; }
+@media (max-width:374px){ html body .header .brand-title:not(#_){ font-size:15px; } html body .header .brand-sub:not(#_){ display:none; } }
+</style>
+<script>
+(()=>{
+  const btn=document.getElementById('floatingCatBtn'),seen=new Set();
+  if(!btn||!window.IntersectionObserver)return;
+  const io=new IntersectionObserver(list=>{list.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target));btn.classList.toggle('o-chan-trang',seen.size>0);});
+  document.querySelectorAll('.site-foot').forEach(f=>io.observe(f));
+})();
+</script>
 </body>
 </html>
