@@ -2340,13 +2340,8 @@ function openInfo(id){
           const publicCustomer = getPublicFeedbackCustomer(item);
           const imageUrls = getFeedbackImageUrls(item);
           const galleryId = `feedbackGallery${itemIndex}`;
-          const gallery = imageUrls.length ? `<div class="feedback-gallery">
-            <div class="feedback-gallery-track" id="${galleryId}" aria-label="Ảnh đánh giá của ${escapeHtml(publicCustomer)}" onscroll="updateFeedbackGalleryCounter('${galleryId}')">
-              ${imageUrls.map((url, imageIndex) => `<div class="feedback-gallery-slide"><img src="${escapeHtml(url)}" alt="Ảnh ${imageIndex + 1} của ${escapeHtml(publicCustomer)}" loading="lazy" onerror="this.style.opacity='.25'" /></div>`).join("")}
-            </div>
-            ${imageUrls.length > 1 ? `<button type="button" class="feedback-gallery-arrow feedback-gallery-prev" aria-label="Ảnh trước" onclick="scrollFeedbackGallery('${galleryId}',-1)">‹</button><button type="button" class="feedback-gallery-arrow feedback-gallery-next" aria-label="Ảnh tiếp theo" onclick="scrollFeedbackGallery('${galleryId}',1)">›</button><span class="feedback-gallery-count" id="${galleryId}Counter">1 / ${imageUrls.length}</span>` : ""}
-          </div>` : "";
-          const verified = (item.verifiedPurchase || item.orderId) ? `<span class="feedback-card-badge">✓ Đã mua tại tiệm</span>` : "";
+          const gallery = imageUrls.length ? `<div class="fb-thumbs">${imageUrls.map((url, i) => `<button type="button" class="fb-thumb" aria-label="Phóng to ảnh ${i + 1} của ${escapeHtml(publicCustomer)}"><img src="${escapeHtml(url)}" alt="" loading="lazy"></button>`).join("")}</div>` : "";
+      const verified = (item.verifiedPurchase || item.orderId) ? `<span class="feedback-card-badge">✓ Đã mua tại tiệm</span>` : "";
           const linkedProducts = getFeedbackLinkedProducts(item);
           const date = item.purchaseDate && !item.hidePurchaseDate ? `<span>Mua ngày ${escapeHtml(feedbackDateDisplay(item.purchaseDate))}</span>` : "";
           const linkedByName = new Map(linkedProducts.map(product => [String(product.name || "").trim().toLowerCase(), product]));
@@ -5469,7 +5464,10 @@ html body :is(.btn-order:not(.secondary),.submit-order-btn,.send-btn,.cat-pill.a
     if (Math.abs(dy) < 8 && y > 10) return;
     last.set(el, y);
     const busy = document.activeElement === input ;
-    head.classList.toggle("is-away", !busy && dy > 0 && y > 80 && el.scrollHeight - el.clientHeight > 240);
+    // Ẩn sớm; chỉ hiện lại khi đã qua dòng ship + lọc nhanh hoặc về đầu trang.
+      const f = el.id === "viewCatalog" && document.getElementById("catFilter");
+      const clear = f ? f.getBoundingClientRect().bottom - el.getBoundingClientRect().top + y : 0;
+      head.classList.toggle("is-away", !busy && y > 8 && (dy > 0 || y <= clear));
   }, { capture:true, passive:true });
   document.addEventListener("click", () => setTimeout(() => {
     const panel = document.querySelector(".view-panel.active");
@@ -5920,7 +5918,7 @@ html body :is(.buyer-guide,.policy-dialog,.drawer-panel,.more-menu,.catalog-sort
 html body .header:not(#_):not(#_):not(#_)::before { border:var(--vien)!important; box-shadow:0 2px 10px rgba(72,45,32,.07)!important; }
 
 /* Ô tìm, ô nhập, ô chọn, nút phụ, thẻ danh mục */
-html body :is(.hd-search,input.form-input,textarea.form-input,.form-select,.form-textarea,.chat-input,.wait-body input,#checkoutForm input:not([type="checkbox"],[type="radio"]),.tg-select-trigger,.contact-channel-trigger,.catalog-sort-trigger,.cat-pill:not(.active),.chip,.catalog-refresh-btn,.header-icon-btn:not(.cart-trigger),.floating-cat-btn,.btn-order.secondary,.catalog-stock-toggle:not(.active),.pay-choice-btn:not(.active),.qty-btn,.mix-step-btn,.close-btn,.buyer-guide-close,.social-btn:not(:hover)):not(#_):not(#_):not(#_) { border:var(--vien)!important; box-shadow:0 1px 4px rgba(72,45,32,.05)!important; }
+html body :is(.hd-search,input.form-input,textarea.form-input,.form-select,.form-textarea,.chat-input,.wait-body input,#checkoutForm input:not([type="checkbox"],[type="radio"]),.tg-select-trigger,.contact-channel-trigger,.catalog-sort-trigger,.cat-pill:not(.active),.chip,.catalog-refresh-btn,.header-icon-btn:not(.cart-trigger),.floating-cat-btn,.btn-order.secondary,.catalog-stock-toggle:not(.active),.pay-choice-btn:not(.active),.qty-btn,.mix-step-btn,.close-btn,.buyer-guide-close,.social-btn:not(:hover)):not(#_):not(#_):not(#_) { border:var(--vien)!important; box-shadow:0 1px 4px rgba(var(--son-rgb),.07)!important; }
 
 /* Nút tô màu: bỏ vệt trắng ở mép trên */
 html body :is(.btn-order:not(.secondary),.submit-order-btn,.send-btn,.cat-pill.active,.order-confirm-cta,.buyer-guide-start,.buyer-guide-chat,.feedback-cart-btn,.header .cart-trigger,.btn-add-mini):not(#_):not(#_):not(#_) { border-color:transparent!important; background-origin:border-box!important; box-shadow:0 2px 8px rgba(var(--son-rgb),.22)!important; }
@@ -5941,8 +5939,8 @@ html body dialog:is(#infoDialog,#policyDialog):not(#_):not(#_):not(#_):not(#_):n
 html body dialog:is(#infoDialog,#policyDialog):not(#_):not(#_)::backdrop { background:rgba(70,48,36,.18); -webkit-backdrop-filter:none; backdrop-filter:none; }
 /* 2. Chữ chính sách thoáng hơn */
 html body .policy-dialog .policy-body li { margin-bottom:9px; line-height:1.65; }
-html body .policy-dialog .policy-body h3 { margin:18px 0 8px; padding-top:12px; border-top:1px solid rgba(181,72,47,.16); }
-html body .policy-dialog .policy-body details { border-bottom:1px solid rgba(181,72,47,.12); }
+html body .policy-dialog .policy-body h3 { margin:18px 0 8px; padding-top:12px; border-top:1px solid rgba(var(--son-rgb),.16); }
+html body .policy-dialog .policy-body details { border-bottom:1px solid rgba(var(--son-rgb),.12); }
 /* Chân trang gom giữa trên máy tính */
 html body .site-foot .foot-links { max-width:600px; margin-left:auto!important; margin-right:auto!important; }
 /* Mép kính bắt sáng + độ dày + vệt phản chiếu */
@@ -5950,7 +5948,7 @@ html body :is(.header-icon-btn:not(.cart-trigger),.floating-cat-btn,.chip,.home-
  background:linear-gradient(145deg,rgba(255,255,255,calc(var(--ga,.46) + .25)) 0%,rgba(255,255,255,calc(var(--ga,.46) * .5)) 50%,rgba(255,255,255,var(--ga,.46)) 100%)!important;
  -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(2)!important; backdrop-filter:var(--lq,) blur(var(--gb,7px)) saturate(2)!important;
  border:1px solid rgba(255,255,255,.85)!important;
- box-shadow:inset 1.5px 1.5px 1px #fff,inset -1px -1px 1px rgba(255,255,255,.9),inset 0 -7px 12px rgba(181,72,47,.08),0 8px 20px rgba(72,45,32,.14)!important; }
+ box-shadow:inset 1.5px 1.5px 1px #fff,inset -1px -1px 1px rgba(255,255,255,.9),inset 0 -7px 12px rgba(var(--son-rgb),.08),0 8px 20px rgba(72,45,32,.14)!important; }
 html body .header.header::before { box-shadow:inset 1.5px 1.5px 1px #fff,inset -1px -1px 1px rgba(255,255,255,.9),0 10px 26px rgba(72,45,32,.14)!important; }
 </style>
 <style id="trang-chu-gon">
@@ -6009,5 +6007,66 @@ html body #viewHome :is(.feedback-card-meta,.home-more,.home-empty), html body .
   html body #viewHome .home-item { flex:0 0 260px; }
 }
 </style>
+<style id="nhan-ten-giay">
+/* Tên giấy nằm dưới ảnh, chữ Lora, không còn khung kính đè lên ảnh */
+html body #viewHome .home-item span { position:static; display:block; margin:0; padding:11px 12px 12px; border:0; border-radius:0; background:#fffdf9; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; font:500 14px/1.4 Lora,serif; color:var(--son-d); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+</style>
+<style id="dong-bo-giao-dien">
+/* Một nét viền mảnh chung */
+html body :is(.header::before,.header-icon-btn:not(.cart-trigger),.hd-search,.promo-banner,.cat-pill:not(.active),.chip,.catalog-sort-trigger,.catalog-refresh-btn,.product-card,.mix-card,.feedback-card,.home-more,.btn-order.secondary,.site-foot nav.foot-links,.home-item,.ai-notice-bar,.msg-row.bot .msg-bubble,.chat-input,.close-btn,.floating-cat-btn):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { border:1px solid rgba(var(--son-rgb),.16)!important; }
+/* Một công thức kính chung */
+html body :is(.header::before,.header-icon-btn:not(.cart-trigger),.floating-cat-btn,.chip,.home-more,.btn-order.secondary,.promo-banner,.catalog-sort-trigger,.catalog-refresh-btn,.close-btn):not(#_):not(#_):not(#_):not(#_) { -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8)!important; backdrop-filter:var(--lq,) blur(var(--gb,7px)) saturate(1.8)!important; }
+/* Nút dễ bấm */
+html body .cat-pill { min-height:36px; flex-shrink:0; }
+html body .chip:not(#_) { min-height:36px; }
+html body .prod-share { width:36px; height:36px; min-width:36px; min-height:36px; }
+/* Cỡ chữ: nội dung 14, phụ 13, tiêu đề 18 */
+html body :is(.prod-specs,.promo-banner,.cat-pill,.catalog-sort-trigger,.ai-notice-bar):not(#_) { font-size:14px; }
+html body .site-foot nav.foot-links button:not(#_):not(#_) { font-size:13px!important; white-space:nowrap; }
+html body .site-foot nav.foot-links:not(#_):not(#_):not(#_):not(#_):not(#_) { box-shadow:0 1px 4px rgba(var(--son-rgb),.07)!important; column-gap:14px; padding-left:14px; padding-right:14px; }
+/* Khung lưu ý ở chat: một dòng, bấm để mở */
+.notice-head { display:flex; justify-content:space-between; gap:8px; width:100%; min-height:36px; align-items:center; padding:0; border:0; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+.ai-notice-bar:not(.mo) > :not(.notice-head) { display:none!important; }
+</style>
+<script>
+(() => {
+  const bar = document.querySelector("#viewChat .ai-notice-bar");
+  if (!bar) return;
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "notice-head"; b.setAttribute("aria-expanded", "false");
+  b.innerHTML = '<span>Lưu ý về trợ lý AI và lịch sử chat</span><span aria-hidden="true">▾</span>';
+  b.addEventListener("click", () => b.setAttribute("aria-expanded", String(bar.classList.toggle("mo"))));
+  bar.prepend(b);
+})();
+</script>
+<style id="anh-danh-gia-nho">
+.fb-thumbs { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; order:1; flex-shrink:0; }
+.fb-thumbs::-webkit-scrollbar { display:none; }
+.fb-thumb { flex:0 0 92px; width:92px; height:92px; padding:0; overflow:hidden; border:1px solid rgba(var(--son-rgb),.16); border-radius:14px; background:none; cursor:zoom-in; }
+.fb-thumb img { width:100%; height:100%; display:block; object-fit:cover; }
+html body .feedback-card:has(.fb-thumbs) { display:flex; flex-direction:column; gap:10px; }
+.feedback-card:has(.fb-thumbs) > .feedback-card-meta { order:2; }
+.feedback-card:has(.fb-thumbs) > :not(.fb-thumbs,.feedback-card-quote,.feedback-card-meta) { order:3; }
+/* Khung xem ảnh lớn, kính lỏng theo cài đặt trong admin */
+.fb-view { margin:auto; padding:10px; max-width:min(94vw,640px); border:1px solid rgba(var(--son-rgb),.16); border-radius:22px; background:rgba(255,252,247,var(--ga,.46)); -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8); backdrop-filter:blur(var(--gb,7px)) saturate(1.8); box-shadow:0 12px 32px rgba(43,36,32,.18); }
+.fb-view::backdrop { background:rgba(43,36,32,.45); }
+.fb-view img { display:block; max-width:100%; max-height:76vh; margin:auto; border-radius:14px; }
+.fb-view button { display:block; min-height:36px; margin:8px auto 0; padding:0 22px; border:1px solid rgba(var(--son-rgb),.16); border-radius:999px; background:rgba(255,255,255,.6); color:var(--son-d); font:inherit; cursor:pointer; }
+</style>
+<script>
+(() => {
+  const d = document.createElement("dialog");
+  d.className = "fb-view"; d.setAttribute("aria-label", "Ảnh đánh giá");
+  d.innerHTML = '<img alt="Ảnh đánh giá"><button type="button">Đóng</button>';
+  document.body.appendChild(d);
+  d.addEventListener("click", e => { e.stopPropagation(); if (e.target.tagName !== "IMG") d.close(); });
+  d.addEventListener("keydown", e => e.stopPropagation());
+  document.addEventListener("click", e => {
+    const t = e.target.closest(".fb-thumb");
+    if (!t) return;
+    d.querySelector("img").src = t.querySelector("img").src; d.showModal();
+  });
+})();
+</script>
 </body>
 </html>
