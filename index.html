@@ -5465,7 +5465,12 @@ html body :is(.btn-order:not(.secondary),.submit-order-btn,.send-btn,.cat-pill.a
     if (Math.abs(dy) < 8 && y > 10) return;
     last.set(el, y);
     const busy = document.activeElement === input ;
-    head.classList.toggle("is-away", !busy && dy > 0 && y > 80 && el.scrollHeight - el.clientHeight > 240);
+    // Lướt xuống là ẩn ngay. Lướt lên chỉ hiện lại khi đã qua dòng ship + lọc nhanh, hoặc về đầu trang.
+      const f = el.id === "viewCatalog" && document.getElementById("catFilter");
+      const clear = f ? f.getBoundingClientRect().bottom - el.getBoundingClientRect().top + y : 0;
+      if (y <= 10 || busy) show();
+      else if (dy > 0 || y <= clear) head.classList.add("is-away");
+      else show();
   }, { capture:true, passive:true });
   document.addEventListener("click", () => setTimeout(() => {
     const panel = document.querySelector(".view-panel.active");
@@ -5992,5 +5997,9 @@ html body .header .cart-trigger svg:not(#_):not(#_) { width:19px; height:19px; m
   document.querySelectorAll('.site-foot').forEach(f=>io.observe(f));
 })();
 </script>
+<style id="chan-trang-danh-muc">
+/* Bỏ khoảng trống dưới chân trang danh mục */
+html body #viewCatalog .catalog-wrap { padding-bottom:0!important; }
+</style>
 </body>
 </html>
