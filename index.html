@@ -862,19 +862,7 @@ body:has(#viewHome.active):has(#cartBadge[data-empty]) .header{display:none}
         <div class="product-grid" id="productGrid">
           <div style="text-align:center; padding:30px; color:var(--text-muted); font-size:14px;">Đang tải danh mục giấy...</div>
         </div>
-      <footer class="site-foot">
-<strong>Tiệm giấy Thứ Ba</strong>
-<nav class="foot-links" aria-label="Chính sách">
-<button type="button" onclick="openPolicy()">Giao hàng &amp; đổi trả</button>
-<button type="button" onclick="openInfo('order')">Hướng dẫn đặt hàng</button>
-<button type="button" onclick="openInfo('pay')">Giá &amp; thanh toán</button>
-<button type="button" onclick="openInfo('privacy')">Bảo mật thông tin</button>
-<button type="button" onclick="openInfo('terms')">Điều kiện mua hàng</button>
-<button type="button" onclick="openInfo('complain')">Khiếu nại</button>
-</nav>
-<div>Chủ sở hữu: Trần Đình Hoàng Bảo (cá nhân kinh doanh)<br>Mã số thuế: 046094014785<br>Địa chỉ: thôn Phụng Hưng, xã Vinh Lộc, thành phố Huế<br>Điện thoại/Zalo: <a href="tel:0982325823">0982 325 823</a><br>Email: <a href="mailto:tiemgiaythuba@gmail.com">tiemgiaythuba@gmail.com</a><br>Hỗ trợ: 8:00–21:00 hằng ngày<br>tiemgiaythuba.store</div>
-<!-- Gắn biểu tượng "Đã thông báo" tại đây sau khi được xác nhận -->
-</footer>
+
 </div>
     </section>
 
@@ -5465,12 +5453,7 @@ html body :is(.btn-order:not(.secondary),.submit-order-btn,.send-btn,.cat-pill.a
     if (Math.abs(dy) < 8 && y > 10) return;
     last.set(el, y);
     const busy = document.activeElement === input ;
-    // Lướt xuống là ẩn ngay. Lướt lên chỉ hiện lại khi đã qua dòng ship + lọc nhanh, hoặc về đầu trang.
-      const f = el.id === "viewCatalog" && document.getElementById("catFilter");
-      const clear = f ? f.getBoundingClientRect().bottom - el.getBoundingClientRect().top + y : 0;
-      if (y <= 10 || busy) show();
-      else if (dy > 0 || y <= clear) head.classList.add("is-away");
-      else show();
+    head.classList.toggle("is-away", !busy && dy > 0 && y > 80 && el.scrollHeight - el.clientHeight > 240);
   }, { capture:true, passive:true });
   document.addEventListener("click", () => setTimeout(() => {
     const panel = document.querySelector(".view-panel.active");
@@ -5997,9 +5980,5 @@ html body .header .cart-trigger svg:not(#_):not(#_) { width:19px; height:19px; m
   document.querySelectorAll('.site-foot').forEach(f=>io.observe(f));
 })();
 </script>
-<style id="chan-trang-danh-muc">
-/* Bỏ khoảng trống dưới chân trang danh mục */
-html body #viewCatalog .catalog-wrap { padding-bottom:0!important; }
-</style>
 </body>
 </html>
