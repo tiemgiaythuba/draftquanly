@@ -737,6 +737,28 @@ body:has(#viewHome.active):has(#cartBadge[data-empty]) .header{display:none}
 .link-btn{text-decoration:underline;padding:0}
 .agree{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.5}
 </style>
+<style id="nut-trang-chu">
+#homeStrip.jump { scroll-snap-type:none!important; scroll-behavior:auto!important; }
+#homeStrip.jump * { transition:none!important; }
+html body #viewHome .home-cta:not(#_):not(#_):not(#_):not(#_) { display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%; max-width:380px; margin-inline:auto; box-sizing:border-box; }
+html body #viewHome .home-cta > button:not(#_):not(#_):not(#_):not(#_) { width:100%; min-width:0; height:52px; margin:0; padding:0 10px; border-radius:999px; border:1px solid rgba(var(--son-rgb),.45)!important; background:transparent!important; color:var(--son-d)!important; font-size:14.5px; font-weight:600; letter-spacing:.01em; white-space:nowrap; box-shadow:none!important; transition:background .2s,transform .15s; }
+html body #viewHome .home-cta > button.main:not(#_):not(#_):not(#_):not(#_) { border-color:transparent!important; background:var(--son-d)!important; color:#fff!important; box-shadow:0 6px 16px rgba(var(--son-rgb),.22)!important; }
+html body #viewHome .home-cta > button:not(.main):hover:not(#_):not(#_):not(#_):not(#_) { background:rgba(var(--son-rgb),.08)!important; }
+html body #viewHome .home-cta > button:active:not(#_):not(#_):not(#_):not(#_) { transform:scale(.98); }
+</style>
+<style id="trang-chu-may-tinh">
+/* Máy tính: lời giới thiệu bên trái, ảnh giấy bên phải */
+@media (min-width:900px) {
+  html body #viewHome.view-panel.active { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); column-gap:32px; align-content:start; max-width:1080px; margin-inline:auto; }
+  html body #viewHome.view-panel.active > * { grid-column:1/-1; min-width:0; }
+  html body #viewHome.view-panel.active > .home-hero:not(.home-cta) { grid-column:1; grid-row:1; align-self:end; padding-bottom:20px; }
+  html body #viewHome.view-panel.active > .home-cta { grid-column:1; grid-row:2; align-self:start; padding-bottom:0; }
+  html body #viewHome.view-panel.active > .home-cta + .home-sec { margin-top:32px; }
+  html body #viewHome.view-panel.active > .home-sec:has(#homeStrip) { grid-column:2; grid-row:1/3; align-self:center; width:100%; margin:0; }
+  html body #viewHome.view-panel.active #homeStrip { width:100%; margin-inline:0; padding-left:calc(50% - 150px); padding-right:calc(50% - 150px); -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent); mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent); }
+  html body #viewHome.view-panel.active .home-item { flex:0 0 300px; }
+}
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -812,7 +834,7 @@ body:has(#viewHome.active):has(#cartBadge[data-empty]) .header{display:none}
 <p class="intro">Mong giấy của tiệm mang đến cho bạn chút niềm vui giản dị trong những ý tưởng và sáng tạo.</p>
 </div>
 <div class="home-sec"><div class="home-strip" id="homeStrip"><p class="home-empty" style="flex:1">Đang lấy ảnh giấy…</p></div><div class="home-dots" id="homeDots"></div></div>
-<div class="home-hero" style="padding-top:0">
+<div class="home-hero home-cta" style="padding-top:0">
 <button type="button" class="main" onclick="switchView('catalog')">Xem giấy đang có</button>
 <button type="button" onclick="switchView('chat')">Hỏi tiệm</button>
 
@@ -829,11 +851,19 @@ body:has(#viewHome.active):has(#cartBadge[data-empty]) .header{display:none}
 <button type="button" onclick="openInfo('terms')">Điều kiện mua hàng</button>
 <button type="button" onclick="openInfo('complain')">Khiếu nại</button>
 </nav>
-<div class="foot-contact"><b>Liên hệ</b><a class="mail" href="mailto:tiemgiaythuba@gmail.com">tiemgiaythuba@gmail.com</a><div><a href="https://zalo.me/0982325823" target="_blank" rel="noopener noreferrer" aria-label="Zalo"><img src="icons/zalo.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Zalo</span></a><a href="https://www.facebook.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><img src="icons/facebook.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Facebook</span></a><a href="https://www.threads.com/@tiemgiaythuba" target="_blank" rel="noopener noreferrer" aria-label="Threads"><img src="icons/threads.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Threads</span></a><a href="https://www.instagram.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="icons/instagram.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Instagram</span></a></div></div>
+<div class="foot-row"><div class="foot-badge"><!-- Gắn biểu tượng "Đã thông báo" vào đúng trong ô này sau khi được xác nhận --></div><div class="foot-contact"><b>Liên hệ</b><a class="mail" href="mailto:tiemgiaythuba@gmail.com">tiemgiaythuba@gmail.com</a><div><a href="https://zalo.me/0982325823" target="_blank" rel="noopener noreferrer" aria-label="Zalo"><img src="icons/zalo.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Zalo</span></a><a href="https://www.facebook.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><img src="icons/facebook.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Facebook</span></a><a href="https://www.threads.com/@tiemgiaythuba" target="_blank" rel="noopener noreferrer" aria-label="Threads"><img src="icons/threads.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Threads</span></a><a href="https://www.instagram.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="icons/instagram.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Instagram</span></a></div></div></div>
+<style>
+.foot-row{display:flex;align-items:center;justify-content:center;gap:20px}
+.foot-badge{flex:0 0 110px}
+.foot-badge:empty{display:none}
+.foot-badge img{display:block;width:100%;height:auto}
+.foot-row .foot-contact{min-width:0}
+@media (max-width:459px){.foot-row{flex-direction:column;gap:0}.foot-badge{margin-bottom:12px}}
+</style>
 <style>
 .foot-contact div a img{display:none;width:40px;height:40px;object-fit:contain}
 .foot-contact div a.has-icon{width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border:0;background:none}
-.foot-contact div a.has-icon img{display:block}
+.foot-contact div a.has-icon img{display:block;width:30px;height:30px}
 .foot-contact div a.has-icon span{display:none}
 </style>
 <style>
@@ -851,7 +881,6 @@ body:has(#viewHome.active):has(#cartBadge[data-empty]) .header{display:none}
 .foot-owner[open] summary::after{transform:rotate(-90deg)}
 .foot-owner>div{margin-top:10px}
 </style>
-<!-- Gắn biểu tượng "Đã thông báo" tại đây sau khi được xác nhận -->
 </footer>
 </section>
     <section class="view-panel" id="viewCatalog">
@@ -2290,20 +2319,21 @@ function openInfo(id){
       const key = list.map(p => p.id + split(p)[0]).join("|");
       if (strip.dataset.key !== key || !list.length) {
         strip.dataset.key = key;
-        strip.replaceChildren(...list.map(p => {
+        strip.replaceChildren(...(list.length > 1 ? [0, 1, 2] : [1]).flatMap(copy => list.map(p => {
           const b = document.createElement("button"), im = document.createElement("img"), t = document.createElement("span");
           b.type = "button"; b.className = "home-item"; im.src = split(p)[0]; im.alt = ""; t.textContent = p.name || "";
           b.append(im, t);
+if (copy !== 1) { b.tabIndex = -1; b.setAttribute("aria-hidden", "true"); }
           b.onclick = () => {
             switchView("catalog");
             const q = document.getElementById("productSearch");
             q.value = p.name; q.dispatchEvent(new Event("input", { bubbles: true }));
           };
           return b;
-        }));
+        })));
         dots.replaceChildren(...list.map(() => document.createElement("i")));
         if (!list.length) strip.innerHTML = '<p class="home-empty" style="flex:1">Ảnh giấy sẽ hiện ở đây khi danh mục tải xong.</p>';
-        markHomeSlide();
+        recenterHome(true);
       }
       const items = (Array.isArray(publishedFeedbacks) ? publishedFeedbacks : []).filter(f => f && f.status === "published" && f.content).slice(0, 2);
       document.getElementById("homeReviews").innerHTML = items.length ? items.map(f =>
@@ -2320,9 +2350,22 @@ function openInfo(id){
       });
       return best;
     }
-    function markHomeSlide() {
+    // Đưa ảnh đang xem về lượt giữa; ảnh hai bên giống hệt nên mắt không thấy bước nhảy
+function recenterHome(reset) {
+const strip = document.getElementById("homeStrip"), items = strip.querySelectorAll(".home-item"), n = document.querySelectorAll("#homeDots i").length;
+if (!n || !strip.clientWidth) return;
+let i = reset ? 0 : homeSlideIndex();
+const to = items.length > n ? n + (i % n) : i;
+if (reset || to !== i) {
+strip.classList.add("jump");
+strip.scrollLeft = items[to].offsetLeft - (strip.clientWidth - items[to].offsetWidth) / 2;
+markHomeSlide();
+requestAnimationFrame(() => requestAnimationFrame(() => strip.classList.remove("jump")));
+} else markHomeSlide();
+}
+function markHomeSlide() {
       const i = homeSlideIndex();
-      ["#homeStrip .home-item", "#homeDots i"].forEach(q => document.querySelectorAll(q).forEach((el, n) => el.classList.toggle("on", n === i)));
+      ["#homeStrip .home-item", "#homeDots i"].forEach(q => document.querySelectorAll(q).forEach((el, n) => el.classList.toggle("on", q.includes("Dots") ? n === i % document.querySelectorAll(q).length : n === i)));
     }
     let homeTouched = 0;
     document.addEventListener("DOMContentLoaded", () => {
@@ -2334,7 +2377,9 @@ function openInfo(id){
     document.addEventListener("DOMContentLoaded", () => {
       const strip = document.getElementById("homeStrip");
       
-      strip.addEventListener("scroll", markHomeSlide, { passive: true });
+      let settle, width = 0;
+strip.addEventListener("scroll", () => { markHomeSlide(); clearTimeout(settle); settle = setTimeout(recenterHome, 140); }, { passive: true });
+new ResizeObserver(() => { if (strip.clientWidth !== width) { recenterHome(!width); width = strip.clientWidth; } }).observe(strip);
       ["pointerdown", "wheel", "focusin"].forEach(n => strip.addEventListener(n, () => homeTouched = Date.now(), { passive: true }));
       setInterval(() => {
         const items = strip.querySelectorAll(".home-item");
