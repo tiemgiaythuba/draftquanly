@@ -862,7 +862,19 @@ body:has(#viewHome.active):has(#cartBadge[data-empty]) .header{display:none}
         <div class="product-grid" id="productGrid">
           <div style="text-align:center; padding:30px; color:var(--text-muted); font-size:14px;">Đang tải danh mục giấy...</div>
         </div>
-
+      <footer class="site-foot">
+<strong>Tiệm giấy Thứ Ba</strong>
+<nav class="foot-links" aria-label="Chính sách">
+<button type="button" onclick="openPolicy()">Giao hàng &amp; đổi trả</button>
+<button type="button" onclick="openInfo('order')">Hướng dẫn đặt hàng</button>
+<button type="button" onclick="openInfo('pay')">Giá &amp; thanh toán</button>
+<button type="button" onclick="openInfo('privacy')">Bảo mật thông tin</button>
+<button type="button" onclick="openInfo('terms')">Điều kiện mua hàng</button>
+<button type="button" onclick="openInfo('complain')">Khiếu nại</button>
+</nav>
+<div>Chủ sở hữu: Trần Đình Hoàng Bảo (cá nhân kinh doanh)<br>Mã số thuế: 046094014785<br>Địa chỉ: thôn Phụng Hưng, xã Vinh Lộc, thành phố Huế<br>Điện thoại/Zalo: <a href="tel:0982325823">0982 325 823</a><br>Email: <a href="mailto:tiemgiaythuba@gmail.com">tiemgiaythuba@gmail.com</a><br>Hỗ trợ: 8:00–21:00 hằng ngày<br>tiemgiaythuba.store</div>
+<!-- Gắn biểu tượng "Đã thông báo" tại đây sau khi được xác nhận -->
+</footer>
 </div>
     </section>
 
@@ -5442,10 +5454,14 @@ html body :is(.btn-order:not(.secondary),.submit-order-btn,.send-btn,.cat-pill.a
 (() => {
   const head = document.querySelector(".header"), input = document.getElementById("productSearch");
   if (!head || !input) return;
-  const measure = () => document.documentElement.style.setProperty("--hd", head.offsetTop + head.offsetHeight + 8 + "px");
-  new ResizeObserver(() => { if (!head.classList.contains("is-away")) measure(); }).observe(head);
+  // Không đo theo vị trí header, vì lúc đang ẩn hoặc đang trượt thì vị trí đó sai.
+  const measure = () => document.documentElement.style.setProperty("--hd", head.offsetHeight ? "calc(" + (head.offsetHeight + 16) + "px + env(safe-area-inset-top, 0px))" : "8px");
+  new ResizeObserver(measure).observe(head, { box:"border-box" });
   const show = () => head.classList.remove("is-away");
   const last = new WeakMap();
+  // Đổi trang (trang chủ, danh mục, chat) thì hiện lại header và đo lại.
+  const views = new MutationObserver(() => { show(); requestAnimationFrame(measure); });
+  document.querySelectorAll(".view-panel").forEach(v => views.observe(v, { attributes:true, attributeFilter:["class"] }));
   document.addEventListener("scroll", e => {
     const el = e.target;
     if (!el.classList || !el.classList.contains("view-panel") || el.id === "viewChat") return;
@@ -5980,5 +5996,18 @@ html body .header .cart-trigger svg:not(#_):not(#_) { width:19px; height:19px; m
   document.querySelectorAll('.site-foot').forEach(f=>io.observe(f));
 })();
 </script>
+<style id="chu-va-may-tinh">
+html body #viewCatalog .catalog-wrap { padding-bottom:0!important; }
+/* Trang chủ chỉ dùng 4 cỡ chữ: 24, 18, 14, 13 */
+html body #viewHome .home-hero h2 { font-size:24px; }
+html body #viewHome .home-sec h3, html body .site-foot strong { font-size:18px; }
+html body #viewHome :is(.home-hero p,.home-hero .tag,.home-hero button,.home-item span,.feedback-card-quote) { font-size:14px; }
+html body #viewHome :is(.feedback-card-meta,.home-more,.home-empty), html body .site-foot, html body .site-foot :is(div,button) { font-size:13px!important; }
+/* Máy tính: ảnh trang chủ gọn lại, thấy được vài ảnh cùng lúc */
+@media (min-width:700px) {
+  html body #viewHome .home-strip { padding-left:calc(50% - 114px); padding-right:calc(50% - 114px); }
+  html body #viewHome .home-item { flex:0 0 260px; }
+}
+</style>
 </body>
 </html>
