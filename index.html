@@ -1243,6 +1243,7 @@ function openInfo(id){
   <!-- Lightbox phóng to ảnh -->
   <div class="lightbox-backdrop" id="imgLightbox" onclick="this.classList.remove('open')">
     <img id="lightboxImg" src="" alt="Ảnh phóng to" />
+    <button type="button" class="close-btn" aria-label="Đóng ảnh" style="position:absolute;top:16px;right:16px">×</button>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -6069,13 +6070,13 @@ html body .feedback-card:has(.fb-thumbs) { display:flex; flex-direction:column; 
 .fb-view { margin:auto; padding:10px; max-width:min(94vw,640px); border:1px solid rgba(var(--son-rgb),.16); border-radius:22px; background:rgba(255,252,247,var(--ga,.46)); -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8); backdrop-filter:blur(var(--gb,7px)) saturate(1.8); box-shadow:0 12px 32px rgba(43,36,32,.18); }
 .fb-view::backdrop { background:rgba(43,36,32,.45); }
 .fb-view img { display:block; max-width:100%; max-height:76vh; margin:auto; border-radius:14px; }
-.fb-view button { display:block; min-height:36px; margin:8px auto 0; padding:0 22px; border:1px solid rgba(var(--son-rgb),.16); border-radius:999px; background:rgba(255,255,255,.6); color:var(--son-d); font:inherit; cursor:pointer; }
+.fb-view .close-btn { position:absolute; top:18px; right:18px; z-index:1; display:grid; place-items:center; padding:0; color:var(--son-d); font-family:inherit; line-height:1; }
 </style>
 <script>
 (() => {
   const d = document.createElement("dialog");
   d.className = "fb-view"; d.setAttribute("aria-label", "Ảnh đánh giá");
-  d.innerHTML = '<img alt="Ảnh đánh giá"><button type="button">Đóng</button>';
+  d.innerHTML = '<img alt="Ảnh đánh giá"><button type="button" class="close-btn" aria-label="Đóng ảnh">×</button>';
   document.body.appendChild(d);
   d.addEventListener("click", e => { e.stopPropagation(); if (e.target.tagName !== "IMG") d.close(); });
   d.addEventListener("keydown", e => e.stopPropagation());
@@ -6087,14 +6088,20 @@ html body .feedback-card:has(.fb-thumbs) { display:flex; flex-direction:column; 
 })();
 </script>
 <style id="mua-hang-kinh-long">
-/* Khối mua hàng: kính lỏng rõ nét, màu theo màu nhấn trong admin */
-html body .product-card .buy-modes:not(#_):not(#_):not(#_):not(#_) { padding:5px; gap:5px; border:1px solid rgba(var(--son-rgb),.18)!important; background:radial-gradient(90% 140% at 12% 0%,rgba(var(--son-rgb),.24),transparent 60%),radial-gradient(70% 120% at 95% 100%,rgba(240,196,122,.34),transparent 65%),rgba(255,255,255,.28)!important; -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8)!important; backdrop-filter:blur(var(--gb,7px)) saturate(1.8)!important; box-shadow:inset 0 2px 6px rgba(var(--son-rgb),.14),inset 0 -1px 1px #fff!important; }
-html body .product-card .buy-mode:not(#_):not(#_):not(#_):not(#_) { border:1px solid transparent!important; background:transparent!important; box-shadow:none!important; transition:background .25s,box-shadow .25s; }
-html body .product-card .buy-mode[aria-pressed="true"]:not(#_):not(#_):not(#_):not(#_) { border-color:rgba(255,255,255,.95)!important; background:linear-gradient(160deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.55) 45%,rgba(255,255,255,.35) 60%,rgba(255,255,255,.78) 100%)!important; box-shadow:inset 0 2px 1px #fff,inset 0 -8px 14px rgba(var(--son-rgb),.14),0 6px 16px rgba(var(--son-rgb),.24)!important; color:var(--son-d); }
-html body .product-card .buy-line .catalog-qty-stepper:not(#_):not(#_):not(#_):not(#_) { border:1px solid rgba(var(--son-rgb),.18)!important; background:linear-gradient(180deg,rgba(var(--son-rgb),.12),rgba(255,255,255,.45))!important; box-shadow:inset 0 2px 5px rgba(var(--son-rgb),.12),inset 0 -1px 1px #fff!important; }
-html body .product-card .buy-line .catalog-qty-btn:not(#_):not(#_):not(#_):not(#_) { border:1px solid rgba(255,255,255,.95)!important; background:radial-gradient(circle at 32% 24%,#fff 0%,rgba(255,255,255,.7) 35%,rgba(255,255,255,.3) 100%)!important; box-shadow:inset 0 -4px 7px rgba(var(--son-rgb),.16),0 3px 8px rgba(var(--son-rgb),.2)!important; }
-html body .product-card .btn-order.buy-add:not(.secondary):not(#_):not(#_):not(#_):not(#_) { position:relative; overflow:hidden; border:1px solid rgba(255,255,255,.65)!important; background:linear-gradient(180deg,rgba(var(--son-rgb),.82),rgba(var(--son-rgb),.96) 55%,var(--son-d))!important; box-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -6px 10px rgba(255,255,255,.18),0 8px 18px rgba(var(--son-rgb),.38)!important; color:#fff; }
-html body .product-card .btn-order.buy-add:not(.secondary)::before { content:""; position:absolute; left:10px; right:10px; top:2px; height:42%; border-radius:999px; background:linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,.04)); pointer-events:none; }
+/* Khối mua hàng: phẳng, viền mảnh như các thẻ xung quanh */
+html body .product-card :is(.buy-modes,.buy-line .catalog-qty-stepper):not(#_):not(#_):not(#_):not(#_) { border:var(--vien)!important; background:rgba(255,255,255,.4)!important; box-shadow:none!important; }
+html body .product-card .buy-modes:not(#_):not(#_):not(#_):not(#_) { padding:4px; gap:4px; }
+html body .product-card .buy-mode:not(#_):not(#_):not(#_):not(#_) { border:1px solid transparent!important; background:transparent!important; box-shadow:none!important; transition:background .2s; }
+html body .product-card .buy-mode[aria-pressed="true"]:not(#_):not(#_):not(#_):not(#_) { border-color:rgba(var(--son-rgb),.22)!important; background:rgba(var(--son-rgb),.1)!important; color:var(--son-d); }
+html body .product-card .buy-line .catalog-qty-btn:not(#_):not(#_):not(#_):not(#_) { border:0!important; background:transparent!important; box-shadow:none!important; }
+html body .product-card .btn-order.buy-add:not(.secondary):not(#_):not(#_):not(#_):not(#_) { border:0!important; background:rgba(var(--son-rgb),.9)!important; box-shadow:none!important; color:#fff; }
+/* Nút chia sẻ thẳng hàng với dòng đầu của tên */
+html body .product-card .prod-title:not(#_):not(#_):not(#_):not(#_) { line-height:26px; }
+html body .product-card .prod-share:not(#_):not(#_):not(#_):not(#_) { margin-top:-5px; margin-bottom:-5px; align-self:flex-start; }
+/* Tim luôn ở trái, kể cả khi thẻ chia 2 cột */
+html body .feedback-card .feedback-like-btn { justify-self:start; align-self:flex-start; }
+/* Thẻ tên: dùng chung viền với các khung khác */
+html body #viewHome .home-item span:not(#_):not(#_):not(#_):not(#_) { border:var(--vien)!important; box-shadow:0 2px 10px rgba(72,45,32,.06)!important; }
 </style>
 </body>
 </html>
