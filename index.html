@@ -807,7 +807,7 @@ body:has(#viewHome.active):has(#cartBadge[data-empty]) .header{display:none}
 <img src="logo.png" alt="" onerror="this.remove()">
 <h2>Tiệm giấy Thứ Ba</h2>
 <div class="tag">giấy tái chế thủ công</div>
-<svg class="sprig" width="150" height="22" viewBox="0 0 150 22" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M6 11h48M96 11h48M66 15c6-1 12-4 18-9M72 13c-4-2-5-5-4-7 4 0 6 3 4 7ZM78 11c4 1 7 0 9-3-3-2-7-1-9 3Z"/></svg>
+<svg class="sprig" width="150" height="34" viewBox="0 0 150 34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 17h44M98 17h44"/><path d="M63 4l5 1 5-1.500 6 1.500 5-1 3 1-1 6 1.500 6-1 6 1 7-6-.500-5 1.500-6-1.200-6 1-2-1 .800-6-1.200-6 1-6z"/><path d="M73 25c1-5 2-9 4-13M74.500 20c-3 0-5-2-5.500-4 3 0 5 1.500 5.500 4zM75.500 17c3 .500 5-1 6-3-3-.500-5 .500-6 3z"/><circle cx="77.500" cy="10" r="2"/></svg>
 <p class="intro">Từ những mẩu giấy cũ, qua ngâm, xay, xeo, sấy, mỗi tờ giấy dần thành hình bằng đôi tay và sự kiên nhẫn.</p>
 <p class="intro">Mong giấy của tiệm mang đến cho bạn chút niềm vui giản dị trong những ý tưởng và sáng tạo.</p>
 </div>
@@ -6008,8 +6008,26 @@ html body #viewHome :is(.feedback-card-meta,.home-more,.home-empty), html body .
 }
 </style>
 <style id="nhan-ten-giay">
-/* Tên giấy nằm dưới ảnh, chữ Lora, không còn khung kính đè lên ảnh */
-html body #viewHome .home-item span { position:static; display:block; margin:0; padding:11px 12px 12px; border:0; border-radius:0; background:#fffdf9; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; font:500 14px/1.4 Lora,serif; color:var(--son-d); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* Tên giấy nằm trên thẻ kính lỏng đè lên ảnh */
+html body #viewHome .home-item span { position:absolute; left:10px; right:10px; bottom:10px; display:block; margin:0; padding:10px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.85); background:rgba(255,253,249,max(var(--ga,.46),.46)); -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8); backdrop-filter:var(--lq,) blur(var(--gb,7px)) saturate(1.8); box-shadow:inset 1px 1px 1px #fff,inset -1px -1px 1px rgba(255,255,255,.6),0 6px 16px rgba(72,45,32,.16); font:500 14px/1.4 Lora,serif; color:var(--son-d); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* Làm mờ thẻ bên bằng ảnh, vì opacity trên cả thẻ sẽ làm kính mất khúc xạ */
+html body #viewHome .home-item { opacity:1; }
+html body #viewHome .home-item:not(.on) img { opacity:.7; }
+</style>
+<style id="danh-gia-bo-cuc">
+/* Nút tim luôn nằm bên trái */
+html body .feedback-card .feedback-like-btn { align-self:flex-start; }
+/* Chỉ 1 ảnh: ảnh lớn ngang thẻ trên điện thoại */
+html body .feedback-card .fb-thumbs .fb-thumb:only-child { flex:1 0 100%; width:100%; height:auto; aspect-ratio:16/10; }
+/* Màn rộng: 1 ảnh đứng cạnh lời khách */
+@media (min-width:560px) {
+  html body .feedback-card:has(.fb-thumb:only-child) { display:grid; grid-template-columns:180px minmax(0,1fr); grid-template-rows:auto 1fr; column-gap:16px; align-items:start; }
+  .feedback-card:has(.fb-thumb:only-child) > * { grid-column:1/-1; }
+  .feedback-card:has(.fb-thumb:only-child) > .fb-thumbs { grid-column:1; grid-row:1/3; }
+  .feedback-card:has(.fb-thumb:only-child) > .feedback-card-quote { grid-column:2; grid-row:1; }
+  .feedback-card:has(.fb-thumb:only-child) > .feedback-card-meta { grid-column:2; grid-row:2; align-self:end; }
+  html body .feedback-card .fb-thumbs .fb-thumb:only-child { aspect-ratio:1; }
+}
 </style>
 <style id="dong-bo-giao-dien">
 /* Một nét viền mảnh chung */
@@ -6068,5 +6086,15 @@ html body .feedback-card:has(.fb-thumbs) { display:flex; flex-direction:column; 
   });
 })();
 </script>
+<style id="mua-hang-kinh-long">
+/* Khối mua hàng: kính lỏng rõ nét, màu theo màu nhấn trong admin */
+html body .product-card .buy-modes:not(#_):not(#_):not(#_):not(#_) { padding:5px; gap:5px; border:1px solid rgba(var(--son-rgb),.18)!important; background:radial-gradient(90% 140% at 12% 0%,rgba(var(--son-rgb),.24),transparent 60%),radial-gradient(70% 120% at 95% 100%,rgba(240,196,122,.34),transparent 65%),rgba(255,255,255,.28)!important; -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8)!important; backdrop-filter:blur(var(--gb,7px)) saturate(1.8)!important; box-shadow:inset 0 2px 6px rgba(var(--son-rgb),.14),inset 0 -1px 1px #fff!important; }
+html body .product-card .buy-mode:not(#_):not(#_):not(#_):not(#_) { border:1px solid transparent!important; background:transparent!important; box-shadow:none!important; transition:background .25s,box-shadow .25s; }
+html body .product-card .buy-mode[aria-pressed="true"]:not(#_):not(#_):not(#_):not(#_) { border-color:rgba(255,255,255,.95)!important; background:linear-gradient(160deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.55) 45%,rgba(255,255,255,.35) 60%,rgba(255,255,255,.78) 100%)!important; box-shadow:inset 0 2px 1px #fff,inset 0 -8px 14px rgba(var(--son-rgb),.14),0 6px 16px rgba(var(--son-rgb),.24)!important; color:var(--son-d); }
+html body .product-card .buy-line .catalog-qty-stepper:not(#_):not(#_):not(#_):not(#_) { border:1px solid rgba(var(--son-rgb),.18)!important; background:linear-gradient(180deg,rgba(var(--son-rgb),.12),rgba(255,255,255,.45))!important; box-shadow:inset 0 2px 5px rgba(var(--son-rgb),.12),inset 0 -1px 1px #fff!important; }
+html body .product-card .buy-line .catalog-qty-btn:not(#_):not(#_):not(#_):not(#_) { border:1px solid rgba(255,255,255,.95)!important; background:radial-gradient(circle at 32% 24%,#fff 0%,rgba(255,255,255,.7) 35%,rgba(255,255,255,.3) 100%)!important; box-shadow:inset 0 -4px 7px rgba(var(--son-rgb),.16),0 3px 8px rgba(var(--son-rgb),.2)!important; }
+html body .product-card .btn-order.buy-add:not(.secondary):not(#_):not(#_):not(#_):not(#_) { position:relative; overflow:hidden; border:1px solid rgba(255,255,255,.65)!important; background:linear-gradient(180deg,rgba(var(--son-rgb),.82),rgba(var(--son-rgb),.96) 55%,var(--son-d))!important; box-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -6px 10px rgba(255,255,255,.18),0 8px 18px rgba(var(--son-rgb),.38)!important; color:#fff; }
+html body .product-card .btn-order.buy-add:not(.secondary)::before { content:""; position:absolute; left:10px; right:10px; top:2px; height:42%; border-radius:999px; background:linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,.04)); pointer-events:none; }
+</style>
 </body>
 </html>
